@@ -43,7 +43,7 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(cookieParser()); // Parse cookies for CSRF tokens
 
 // CORS configuration
-const allowedOrigins = process.env.NODE_ENV === 'production' 
+const allowedOrigins = process.env.NODE_ENV === 'production'
     ? [
         'https://crackhunt3-0.vercel.app',
         'https://crackhunt3-0-git-main.vercel.app',
@@ -59,6 +59,7 @@ const allowedOrigins = process.env.NODE_ENV === 'production'
         'http://localhost:3000',
         'http://localhost:3001',
         'http://127.0.0.1:3000',
+        'http://192.168.177.106:3000', // Current network IP
         'https://crack-hunt2-0-zeta.vercel.app',
         'https://crack-hunt2-0-beta.vercel.app',
         'https://crackhunt-2025-frontend.onrender.com',
