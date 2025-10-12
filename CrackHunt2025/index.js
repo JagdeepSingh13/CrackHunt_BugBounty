@@ -44,25 +44,21 @@ app.use(cookieParser()); // Parse cookies for CSRF tokens
 
 // CORS configuration
 const allowedOrigins = process.env.NODE_ENV === 'production' 
-    ? [
+    ? (process.env.CORS_ORIGINS ? process.env.CORS_ORIGINS.split(',') : [
         'https://crackhunt3-0.vercel.app',
         'https://crackhunt3-0-git-main.vercel.app',
         'https://crackhunt3-0-git-develop.vercel.app',
         'https://crackhunt3-0-git-staging.vercel.app',
         'https://crackhunt.com',
         'https://www.crackhunt.com',
-        'https://app.crackhunt.com',
-        'https://crackhunt-2025-frontend.onrender.com',
-        'https://crackhunt-2025-frontend-latest.onrender.com'
-    ]
+        'https://app.crackhunt.com'
+    ])
     : [
         'http://localhost:3000',
         'http://localhost:3001',
         'http://127.0.0.1:3000',
         'https://crack-hunt2-0-zeta.vercel.app',
-        'https://crack-hunt2-0-beta.vercel.app',
-        'https://crackhunt-2025-frontend.onrender.com',
-        'https://crackhunt-2025-frontend-latest.onrender.com'
+        'https://crack-hunt2-0-beta.vercel.app'
     ];
 
 app.use(cors({
@@ -70,11 +66,20 @@ app.use(cors({
         // Allow requests with no origin (mobile apps, Postman, etc.)
         if (!origin) return callback(null, true);
         
-        if (allowedOrigins.indexOf(origin) !== -1) {
+        // Normalize the origin for comparison (remove trailing slashes)
+        const normalizedOrigin = origin.replace(/\/$/, '');
+        
+        // Check if origin is in allowed list (with normalization)
+        const isAllowed = allowedOrigins.some(allowedOrigin => {
+            const normalizedAllowed = allowedOrigin.replace(/\/$/, '');
+            return normalizedOrigin === normalizedAllowed;
+        });
+        
+        if (isAllowed) {
             callback(null, true);
         } else {
             console.warn(`🚫 CORS blocked origin: ${origin}`);
-            callback(new Error('Not allowed by CORS'));
+            callback(new Error(`CORS policy: The origin '${origin}' is not allowed to access this resource.`));
         }
     },
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
