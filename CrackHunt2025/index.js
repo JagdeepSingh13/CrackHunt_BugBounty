@@ -7,7 +7,7 @@ import authRoutes from './routes/authRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import gameRoutes from './routes/gameRoutes.js';
 import { errorHandler } from './middleware/errorHandler.js';
-import { apiLimiter } from './middleware/rateLimiter.js';
+import { apiLimiter, loginLimiter, registerLimiter, authLimiter, gameCompletionLimiter } from './middleware/rateLimiter.js';
 // import { setCsrfToken, csrfProtection } from './middleware/csrfProtection.js';
 import { createSSLServer, httpsRedirect, securityHeaders, checkSSLCertificate } from './lib/ssl.js';
 import { errorMonitor } from './lib/errorMonitor.js';
@@ -87,8 +87,8 @@ app.use(cors({
 
 app.use(express.static('public'));
 
-// Apply general rate limiting to all API routes (temporarily disabled for testing)
-// app.use('/api', apiLimiter);
+// Apply general rate limiting to all API routes
+app.use('/api', apiLimiter);
 
 // CSRF protection completely disabled for testing
 // app.get('/api/csrf-token', setCsrfToken, (req, res) => {
@@ -106,6 +106,14 @@ app.get('/health', (req, res) => {
 app.get('/api/health', (req, res) => {
     res.status(200).json({ status: 'ok', message: 'API is running' });
 });
+
+// Apply stricter rate limiting to auth routes
+app.use('/api/auth', authLimiter);
+app.use('/api/auth/login', loginLimiter);
+app.use('/api/auth/register', registerLimiter);
+
+// Apply game completion rate limiting
+app.use('/api/game/complete', gameCompletionLimiter);
 
 // All routes without CSRF protection
 app.use('/api/auth', authRoutes);
