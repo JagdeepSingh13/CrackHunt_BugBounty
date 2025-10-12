@@ -1,30 +1,35 @@
 import { db } from "../lib/db.js";
+import { sanitizeInput } from "../lib/validation.js";
 
 
 export const updateScore = async (req, res) => {
     try {
         const { userId } = req;
         const { level_completed, completion_time } = req.body;
-        
+
+        // Sanitize inputs
+        const sanitizedLevelCompleted = sanitizeInput(level_completed);
+        const sanitizedCompletionTime = sanitizeInput(completion_time);
+
         // Validation
         if (!userId) {
-            return res.status(400).json({ 
+            return res.status(400).json({
                 success: false,
-                message: "User not found" 
+                message: "User not found"
             });
         }
-        
-        if (!level_completed || !completion_time) {
-            return res.status(400).json({ 
+
+        if (!sanitizedLevelCompleted || !sanitizedCompletionTime) {
+            return res.status(400).json({
                 success: false,
-                message: "Level ID and completion time are required" 
+                message: "Level ID and completion time are required"
             });
         }
-        
-        if (completion_time < 0) {
-            return res.status(400).json({ 
+
+        if (sanitizedCompletionTime < 0) {
+            return res.status(400).json({
                 success: false,
-                message: "Completion time must be positive" 
+                message: "Completion time must be positive"
             });
         }
         

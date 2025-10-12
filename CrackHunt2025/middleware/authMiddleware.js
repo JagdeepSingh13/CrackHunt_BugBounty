@@ -63,7 +63,7 @@ export const verifyToken = (req, res, next) => {
 
 export const verifyRefreshToken = (req, res, next) => {
     try {
-        const { refreshToken } = req.body;
+        const refreshToken = req.cookies.refreshToken;
         
         if (!refreshToken) {
             return res.status(401).json({

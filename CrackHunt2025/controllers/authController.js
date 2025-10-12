@@ -80,6 +80,14 @@ export const registerUser = async (req, res) => {
             where: { id: newUser.id },
             data: { refreshToken }
         });
+
+        // Set refresh token as httpOnly cookie
+        res.cookie('refreshToken', refreshToken, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'strict',
+            maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
+        });
         
         res.status(201).json({
             success: true,
@@ -161,6 +169,14 @@ export const loginUser = async (req, res) => {
             where: { id: user.id },
             data: { refreshToken }
         });
+
+        // Set refresh token as httpOnly cookie
+        res.cookie('refreshToken', refreshToken, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'strict',
+            maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
+        });
         
         // Remove password from response
         const { password: _, ...userWithoutPassword } = user;
@@ -203,6 +219,13 @@ export const logoutUser = async (req, res) => {
             where: { id: userId },
             data: { refreshToken: null }
         });
+
+        // Clear refresh token cookie
+        res.clearCookie('refreshToken', {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'strict',
+        });
         
         res.status(200).json({
             success: true,
@@ -223,44 +246,65 @@ export const logoutUser = async (req, res) => {
  */
 export const refreshToken = async (req, res) => {
     try {
-        const { refreshToken } = req.body;
-        
+        const refreshToken = req.cookies.refreshToken;
+
         if (!refreshToken) {
-            return res.status(403).json({ 
+            return res.status(403).json({
                 success: false,
-                message: "Refresh token is required" 
+                message: "Refresh token is required"
             });
         }
-        
+
         // Find user by refresh token
-        const user = await db.user.findFirst({ 
+        const user = await db.user.findFirst({
             where: { refreshToken },
             select: { id: true }
         });
-        
+
         if (!user) {
-            return res.status(403).json({ 
+            return res.status(403).json({
                 success: false,
-                message: "Invalid refresh token" 
+                message: "Invalid refresh token"
             });
         }
-        
+
         // Verify refresh token
-        jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET, (err, decoded) => {
+        jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET, async (err, decoded) => {
             if (err) {
-                return res.status(403).json({ 
+                return res.status(403).json({
                     success: false,
-                    message: "Invalid refresh token" 
+                    message: "Invalid refresh token"
                 });
             }
-            
+
             // Generate new access token
             const newAccessToken = jwt.sign(
-                { id: user.id }, 
-                process.env.JWT_SECRET, 
+                { id: user.id },
+                process.env.JWT_SECRET,
                 { expiresIn: "1d" }
             );
-            
+
+            // Generate new refresh token (rotation)
+            const newRefreshToken = jwt.sign(
+                { id: user.id },
+                process.env.JWT_REFRESH_SECRET,
+                { expiresIn: "7d" }
+            );
+
+            // Update refresh token in database
+            await db.user.update({
+                where: { id: user.id },
+                data: { refreshToken: newRefreshToken }
+            });
+
+            // Set new refresh token as httpOnly cookie
+            res.cookie('refreshToken', newRefreshToken, {
+                httpOnly: true,
+                secure: process.env.NODE_ENV === 'production',
+                sameSite: 'strict',
+                maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
+            });
+
             res.status(200).json({
                 success: true,
                 message: "Token refreshed successfully",
