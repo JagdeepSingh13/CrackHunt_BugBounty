@@ -92,7 +92,8 @@ export const registerUser = async (req, res) => {
         });
         
     } catch (error) {
-        console.error("Registration error:", error);
+        // Log error securely without exposing sensitive data
+        console.error("Registration error occurred");
         res.status(500).json({
             success: false,
             message: "Internal server error during registration"
@@ -176,7 +177,8 @@ export const loginUser = async (req, res) => {
         });
         
     } catch (error) {
-        console.error("Login error:", error);
+        // Log error securely without exposing sensitive data
+        console.error("Login error occurred");
         res.status(500).json({
             success: false,
             message: "Internal server error during login"

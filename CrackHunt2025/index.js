@@ -87,16 +87,16 @@ app.use(cors({
 
 app.use(express.static('public'));
 
-// Apply general rate limiting to all API routes (temporarily disabled for testing)
-// app.use('/api', apiLimiter);
+// Apply general rate limiting to all API routes
+app.use('/api', apiLimiter);
 
-// CSRF protection completely disabled for testing
-// app.get('/api/csrf-token', setCsrfToken, (req, res) => {
-//     res.json({
-//         success: true,
-//         message: 'CSRF token generated'
-//     });
-// });
+// CSRF protection enabled
+app.get('/api/csrf-token', setCsrfToken, (req, res) => {
+    res.json({
+        success: true,
+        message: 'CSRF token generated'
+    });
+});
 
 // Health check endpoints (before other routes)
 app.get('/health', (req, res) => {

@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate, useParams } from 'react-router-dom';
+import axios from 'axios';
 import "./style.css";
 
 const puzzle = [
@@ -14,13 +16,20 @@ const puzzle = [
 ];
 
 const Sudoku = () => {
+  const { id } = useParams();
+  const currentLevel = parseInt(id) || 3;
+  const navigate = useNavigate();
+
   const size = 9;
   const [grid, setGrid] = useState([]);
   const [feedback, setFeedback] = useState("");
   const [isCompleted, setIsCompleted] = useState(false);
+  const [startTime, setStartTime] = useState(Date.now());
+  const [completionTime, setCompletionTime] = useState(0);
 
   useEffect(() => {
     setGrid(puzzle.map((row) => [...row]));
+    setStartTime(Date.now());
   }, []);
 
   const handleChange = (row, col, value) => {
@@ -56,12 +65,35 @@ const Sudoku = () => {
     return true;
   };
 
+  const updateUserScore = async () => {
+    try {
+      const token = localStorage.getItem('accessToken');
+      const baseURL = process.env.REACT_APP_API_URL || 'http://localhost:8000/api';
+      const response = await axios.post(
+        `${baseURL}/game/complete/${currentLevel}`,
+        {
+          completionTime: completionTime,
+          gameData: { moves: 0, difficulty: 'medium' }
+        },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+          withCredentials: true
+        }
+      );
+      console.log('Score updated successfully:', response.data);
+    } catch (error) {
+      console.error('Failed to update score:', error);
+    }
+  };
+
   const checkAnswer = () => {
     if (grid.flat().includes(0)) {
       setFeedback("Sudoku is not complete.");
       return;
     }
     if (validateSudoku(grid)) {
+      const timeTaken = Math.floor((Date.now() - startTime) / 1000);
+      setCompletionTime(timeTaken * 1000); // Convert to milliseconds
       setFeedback("Sudoku is correct!");
       setIsCompleted(true);
     } else {
@@ -72,18 +104,6 @@ const Sudoku = () => {
   return (
     <div className="sudoku-screen">
       <div className="sudoku-container">
-        {/* <div className="game-controls">
-        <button onClick={() => (window.location.href = "../index.html")}>
-          Return to Levels
-        </button>
-        <button
-          className="next-level-button"
-          onClick={() => (window.location.href = "../6/index.html")}
-          style={{ display: isCompleted ? "block" : "none" }}
-        >
-          Next Level
-        </button>
-      </div> */}
         <h1>Sudoku Game</h1>
         <div className="sudoku-board">
         {grid.map((row, rowIndex) =>
@@ -107,12 +127,16 @@ const Sudoku = () => {
             <h2>Congratulations! 🎉</h2>
             <p>You've completed the sudoku</p>
             <div className="win-buttons">
-              <button onClick={() => (window.location.href = "./game.jsx")}>
+              <button onClick={() => window.location.reload()}>
                 Restart
               </button>
-              {/* <button onClick={() => (window.location.href = "../6/index.html")}>
-              Next Level
-            </button> */}
+              <button onClick={() => {
+                updateUserScore().then(() => {
+                  navigate(`/game/${currentLevel + 1}`);
+                });
+              }}>
+                Next Level
+              </button>
             </div>
           </div>
         )}
