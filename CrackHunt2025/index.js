@@ -8,7 +8,7 @@ import userRoutes from './routes/userRoutes.js';
 import gameRoutes from './routes/gameRoutes.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { apiLimiter, loginLimiter, registerLimiter, authLimiter, gameCompletionLimiter } from './middleware/rateLimiter.js';
-// import { setCsrfToken, csrfProtection } from './middleware/csrfProtection.js';
+import { setCsrfToken, csrfProtection } from './middleware/csrfProtection.js';
 import { createSSLServer, httpsRedirect, securityHeaders, checkSSLCertificate } from './lib/ssl.js';
 import { errorMonitor } from './lib/errorMonitor.js';
 
@@ -90,13 +90,22 @@ app.use(express.static('public'));
 // Apply general rate limiting to all API routes
 app.use('/api', apiLimiter);
 
-// CSRF protection completely disabled for testing
-// app.get('/api/csrf-token', setCsrfToken, (req, res) => {
-//     res.json({
-//         success: true,
-//         message: 'CSRF token generated'
-//     });
-// });
+// CSRF protection middleware
+app.get('/api/csrf-token', setCsrfToken, (req, res) => {
+    res.json({
+        success: true,
+        message: 'CSRF token generated'
+    });
+});
+
+// Apply CSRF protection to all API routes except auth routes (which need to set tokens first)
+app.use('/api', csrfProtection([
+    '/api/auth/login',
+    '/api/auth/register',
+    '/api/csrf-token',
+    '/api/auth/refresh',
+    '/api/auth/logout'
+]));
 
 // Health check endpoints (before other routes)
 app.get('/health', (req, res) => {
