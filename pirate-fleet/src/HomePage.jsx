@@ -44,6 +44,11 @@ const HomePage = () => {
             <h3>TREASURES</h3>
             <p>Unlock rewards and glory</p>
           </div>
+          <div className="info-card">
+            <div className="card-icon">🚀</div>
+            <h3>24-HOUR BOUNTY</h3>
+            <p>Join the Hacktoberfest challenge!</p>
+          </div>
         </div>
 
         <div className="action-buttons">
