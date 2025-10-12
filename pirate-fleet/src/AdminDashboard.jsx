@@ -5,7 +5,7 @@ import { useAuth } from "./AuthContext";
 import "./AdminDashboard.css";
 
 export default function AdminDashboard() {
-  const { user, isAdmin } = useAuth();
+  const { isAdmin } = useAuth();
   const queryClient = useQueryClient();
   const [selectedUser, setSelectedUser] = useState(null);
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);

@@ -47,27 +47,20 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Get CSRF token
-  const getCSRFToken = async () => {
-    try {
-      await axios.get("/csrf-token");
-    } catch (error) {
-      console.error("Failed to get CSRF token:", error);
-    }
-  };
+
 
   useEffect(() => {
     const initializeAuth = async () => {
       const token = localStorage.getItem("accessToken");
       const refreshToken = localStorage.getItem("refreshToken");
-      
+
       if (token) {
         try {
           // Verify token and get user info
           const response = await axios.get("/auth/me", {
             headers: { Authorization: `Bearer ${token}` }
           });
-          
+
           if (response.data.success) {
             setUser(response.data.data.user);
           } else {
@@ -93,7 +86,7 @@ export const AuthProvider = ({ children }) => {
     };
 
     initializeAuth();
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const refreshAccessToken = async () => {
     try {
