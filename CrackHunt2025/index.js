@@ -135,6 +135,11 @@ app.get('/api/admin/error-stats', (req, res) => {
     res.json(errorMonitor.getErrorStats());
 });
 
+// Root endpoint
+app.get('/', (req, res) => {
+    res.status(200).json({ message: 'Welcome to the CrackHunt API' });
+});
+
 // 404 handler for unmatched routes
 app.use((req, res) => {
     res.status(404).json({
