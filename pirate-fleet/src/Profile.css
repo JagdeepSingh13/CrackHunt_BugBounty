@@ -1,0 +1,242 @@
+/* Profile.css */
+.profile-container {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.profile-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.profile-bg .bg-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.5) sepia(0.3);
+}
+
+.login-card {
+  position: relative;
+  z-index: 10;
+  background: rgba(26, 22, 30, 0.95);
+  border: 3px solid #ffe680;
+  border-radius: 20px;
+  padding: 50px;
+  max-width: 500px;
+  width: 90%;
+  box-shadow: 
+    0 20px 60px rgba(0, 0, 0, 0.8),
+    0 0 30px rgba(255, 230, 128, 0.3);
+  animation: cardFloat 3s ease-in-out infinite;
+}
+
+.login-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.skull-icon {
+  width: 80px;
+  height: 80px;
+  margin-bottom: 20px;
+  animation: skullFloat 2s ease-in-out infinite;
+}
+
+.login-header h1 {
+  font-family: 'Pirata One', cursive;
+  font-size: 3rem;
+  color: #ffe680;
+  text-shadow: 0 0 20px rgba(255, 230, 128, 0.6);
+  margin: 0;
+  letter-spacing: 3px;
+}
+
+.login-header p {
+  font-family: 'Cinzel', serif;
+  color: #FFD700;
+  font-size: 1.1rem;
+  margin-top: 10px;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.form-group label {
+  font-family: 'Cinzel', serif;
+  color: #ffe680;
+  font-weight: 600;
+  font-size: 1rem;
+  letter-spacing: 1px;
+}
+
+.form-group input {
+  font-family: 'Cinzel', serif;
+  padding: 15px 20px;
+  font-size: 1.1rem;
+  border: 2px solid #654321;
+  border-radius: 10px;
+  background: rgba(55, 32, 18, 0.8);
+  color: #ffe680;
+  transition: all 0.3s ease;
+}
+
+.form-group input::placeholder {
+  color: rgba(255, 230, 128, 0.5);
+}
+
+.form-group input:focus {
+  outline: none;
+  border-color: #FFD700;
+  box-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+}
+
+.error-message {
+  background: rgba(220, 38, 38, 0.2);
+  border: 2px solid #dc2626;
+  color: #ff6b6b;
+  padding: 15px;
+  border-radius: 10px;
+  text-align: center;
+  font-family: 'Cinzel', serif;
+  font-weight: 600;
+}
+
+.login-button {
+  font-family: 'Cinzel', serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  padding: 18px;
+  background: linear-gradient(135deg, #FFD700, #FFA500);
+  color: #372012;
+  border: none;
+  border-radius: 15px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+  margin-top: 10px;
+}
+
+.login-button:hover:not(:disabled) {
+  background: linear-gradient(135deg, #FFA500, #FFD700);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(255, 215, 0, 0.6);
+}
+
+.login-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.register-link {
+  text-align: center;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 2px solid rgba(255, 230, 128, 0.3);
+}
+
+.register-link p {
+  font-family: 'Cinzel', serif;
+  color: #ffe680;
+  font-size: 1rem;
+  margin-bottom: 15px;
+}
+
+.register-btn {
+  font-family: 'Cinzel', serif;
+  font-size: 1.1rem;
+  font-weight: 600;
+  padding: 12px 30px;
+  background: transparent;
+  color: #FFD700;
+  border: 2px solid #FFD700;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.register-btn:hover {
+  background: #FFD700;
+  color: #372012;
+  transform: scale(1.05);
+}
+
+@keyframes cardFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes skullFloat {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(5deg);
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .login-card {
+    padding: 40px 30px;
+  }
+
+  .login-header h1 {
+    font-size: 2.5rem;
+  }
+
+  .login-header p {
+    font-size: 1rem;
+  }
+
+  .skull-icon {
+    width: 60px;
+    height: 60px;
+  }
+}
+
+@media (max-width: 480px) {
+  .login-card {
+    padding: 30px 20px;
+  }
+
+  .login-header h1 {
+    font-size: 2rem;
+  }
+
+  .form-group input {
+    font-size: 1rem;
+    padding: 12px 15px;
+  }
+
+  .login-button {
+    font-size: 1.1rem;
+    padding: 15px;
+  }
+}

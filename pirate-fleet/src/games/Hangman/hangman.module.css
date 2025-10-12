@@ -1,0 +1,466 @@
+/* hangman.module.css - Pirate Theme */
+
+/* Main Container */
+.container {
+  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #1a0f0a 0%, #2a1810 100%);
+  color: #f4d03f;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  width: 100%;
+  overflow-x: hidden;
+}
+
+/* Start/Win Screen */
+.screen {
+  background: linear-gradient(135deg, rgba(42, 24, 16, 0.95), rgba(29, 17, 11, 0.92));
+  padding: 40px;
+  border-radius: 20px;
+  box-shadow: 
+    0 15px 35px rgba(0, 0, 0, 0.7), 
+    0 0 25px rgba(212, 175, 55, 0.35);
+  max-width: 600px;
+  width: 100%;
+  text-align: center;
+  border: 2px solid rgba(212, 175, 55, 0.6);
+  animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Title */
+.title {
+  color: #f4d03f;
+  margin-bottom: 20px;
+  font-size: 3rem;
+  text-shadow: 0 0 15px rgba(218, 165, 32, 0.5);
+  letter-spacing: 2px;
+  font-weight: bold;
+}
+
+.subtitle {
+  color: #d4af37;
+  font-size: 1.2rem;
+  margin-bottom: 30px;
+  text-shadow: 0 0 10px rgba(222, 184, 135, 0.3);
+}
+
+/* Instructions */
+.instructions {
+  margin: 30px 0;
+  text-align: left;
+  background: rgba(20, 12, 7, 0.6);
+  padding: 20px;
+  border-radius: 10px;
+  border: 1px solid rgba(212, 175, 55, 0.4);
+}
+
+.instructionsTitle {
+  color: #f4d03f;
+  margin-bottom: 15px;
+  font-size: 1.3rem;
+  border-bottom: 2px solid #DAA520;
+  padding-bottom: 10px;
+}
+
+.instructionsText {
+  margin: 15px 0;
+  font-size: 1em;
+  color: #f9eecf;
+  line-height: 1.6;
+}
+
+.instructionsList {
+  list-style-type: none;
+  padding-left: 20px;
+  margin-bottom: 20px;
+}
+
+.instructionsItem {
+  margin: 10px 0;
+  position: relative;
+  color: #f9eecf;
+}
+
+.instructionsItem::before {
+  content: "•";
+  color: #f4d03f;
+  position: absolute;
+  left: -20px;
+  font-weight: bold;
+  font-size: 1.5em;
+}
+
+/* Buttons */
+.button {
+  font-family: 'Poppins', sans-serif;
+  padding: 15px 30px;
+  font-size: 1.1rem;
+  cursor: pointer;
+  background: linear-gradient(135deg, #d4af37, #f4d03f);
+  border: none;
+  border-radius: 10px;
+  color: #1a0f0a;
+  transition: all 0.3s ease;
+  margin: 10px;
+  font-weight: bold;
+  box-shadow: 0 5px 18px rgba(244, 208, 63, 0.35);
+}
+
+.button:hover {
+  transform: scale(1.05);
+  background: linear-gradient(135deg, #f4d03f, #d4af37);
+  box-shadow: 0 7px 22px rgba(244, 208, 63, 0.5);
+}
+
+.button:active {
+  transform: scale(0.98);
+}
+
+.button:disabled {
+  background: rgba(140, 110, 72, 0.5);
+  cursor: not-allowed;
+  transform: none;
+  opacity: 0.55;
+}
+
+.startButton {
+  background: linear-gradient(135deg, #f4d03f, #d4af37);
+  font-size: 1.3rem;
+  padding: 18px 40px;
+}
+
+.startButton:hover {
+  background: linear-gradient(135deg, #d4af37, #f4d03f);
+}
+
+.restartButton {
+  background: linear-gradient(135deg, #c47135, #ff6b35);
+}
+
+.restartButton:hover {
+  background: linear-gradient(135deg, #ff6b35, #c47135);
+}
+
+.nextLevelButton {
+  background: linear-gradient(135deg, #855cd6, #a983ff);
+}
+
+.nextLevelButton:hover {
+  background: linear-gradient(135deg, #a983ff, #855cd6);
+}
+
+/* Game Container */
+.gameContainer {
+  background: linear-gradient(135deg, rgba(42, 24, 16, 0.95), rgba(29, 17, 11, 0.92));
+  padding: 40px;
+  border-radius: 20px;
+  box-shadow: 
+    0 15px 35px rgba(0, 0, 0, 0.7), 
+    0 0 25px rgba(212, 175, 55, 0.35);
+  max-width: 800px;
+  width: 100%;
+  text-align: center;
+  border: 2px solid rgba(212, 175, 55, 0.6);
+}
+
+/* Game Info */
+.gameInfo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  padding: 15px;
+  background: rgba(20, 12, 7, 0.6);
+  border-radius: 10px;
+  border: 1px solid rgba(212, 175, 55, 0.4);
+}
+
+.gameInfo span {
+  font-size: 1.2rem;
+  color: #f4d03f;
+  font-weight: bold;
+}
+
+/* Word Display */
+.wordDisplay {
+  font-size: 3rem;
+  letter-spacing: 10px;
+  margin: 40px 0;
+  color: #f9eecf;
+  text-shadow: 0 0 12px rgba(244, 208, 63, 0.35);
+  font-family: 'Courier New', monospace;
+  font-weight: bold;
+}
+
+/* Hangman Drawing */
+.hangmanDrawing {
+  margin: 30px auto;
+  width: 200px;
+  height: 250px;
+  position: relative;
+}
+
+.hangmanPart {
+  fill: none;
+  stroke: #f06060;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+/* Keyboard */
+.keyboard {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(50px, 1fr));
+  gap: 10px;
+  margin-top: 30px;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.letterButton {
+  padding: 15px;
+  font-size: 1.1rem;
+  background: rgba(212, 175, 55, 0.15);
+  color: #f4d03f;
+  border: 2px solid rgba(212, 175, 55, 0.8);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  line-height: 1;
+}
+
+.letterButton:hover:not(:disabled) {
+  background: #f4d03f;
+  color: #1a0f0a;
+  transform: scale(1.05);
+}
+
+.letterButton:disabled {
+  background: rgba(140, 110, 72, 0.35);
+  color: rgba(244, 208, 63, 0.6);
+  border-color: rgba(140, 110, 72, 0.6);
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.letterButton.correct {
+  background: rgba(96, 168, 110, 0.28);
+  border-color: #6bc27b;
+  color: #6bc27b;
+}
+
+.letterButton.incorrect {
+  background: rgba(240, 96, 96, 0.28);
+  border-color: #f06060;
+  color: #f06060;
+}
+
+/* Modal Overlay */
+.modalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(10, 6, 3, 0.88);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  animation: fadeIn 0.3s ease;
+}
+
+.modal {
+  background: linear-gradient(145deg, rgba(42, 24, 16, 0.95), rgba(31, 18, 11, 0.92));
+  padding: 40px;
+  border-radius: 15px;
+  text-align: center;
+  box-shadow: 
+    0 10px 40px rgba(0, 0, 0, 0.8),
+    0 0 30px rgba(212, 175, 55, 0.45);
+  width: 90%;
+  max-width: 500px;
+  border: 2px solid rgba(212, 175, 55, 0.7);
+  animation: scaleIn 0.3s ease;
+}
+
+@keyframes scaleIn {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.modal h3 {
+  margin-top: 0;
+  font-size: 2.5rem;
+  margin-bottom: 20px;
+  text-shadow: 0 0 18px rgba(244, 208, 63, 0.45);
+}
+
+.modal.win h3 {
+  color: #6bc27b;
+}
+
+.modal.lose h3 {
+  color: #f06060;
+  text-shadow: 0 0 15px rgba(240, 96, 96, 0.5);
+}
+
+.modal p {
+  color: #f9eecf;
+  font-size: 1.3rem;
+  margin: 15px 0;
+}
+
+.winStats {
+  margin: 25px 0;
+  padding: 20px;
+  background: rgba(20, 12, 7, 0.6);
+  border-radius: 10px;
+}
+
+.winStats p {
+  color: #f9eecf;
+  font-size: 1.2rem;
+  margin: 10px 0;
+}
+
+.modalButtons {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  margin-top: 30px;
+  flex-wrap: wrap;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .container {
+    padding: 10px;
+  }
+
+  .screen, .gameContainer {
+    padding: 25px;
+  }
+
+  .title {
+    font-size: 2.2rem;
+  }
+
+  .subtitle {
+    font-size: 1rem;
+  }
+
+  .wordDisplay {
+    font-size: 2rem;
+    letter-spacing: 5px;
+  }
+
+  .button {
+    padding: 12px 20px;
+    font-size: 1rem;
+  }
+
+  .keyboard {
+    gap: 8px;
+  }
+
+  .letterButton {
+    padding: 12px;
+    font-size: 1rem;
+  }
+
+  .modal {
+    padding: 30px 20px;
+    width: 95%;
+  }
+
+  .modal h3 {
+    font-size: 2rem;
+  }
+
+  .modal p {
+    font-size: 1.1rem;
+  }
+
+  .modalButtons {
+    flex-direction: column;
+  }
+
+  .modalButtons .button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .title {
+    font-size: 1.8rem;
+  }
+
+  .wordDisplay {
+    font-size: 1.5rem;
+    letter-spacing: 3px;
+  }
+
+  .button {
+    padding: 10px 15px;
+    font-size: 0.9rem;
+  }
+
+  .letterButton {
+    padding: 10px;
+    font-size: 0.9rem;
+  }
+
+  .instructions {
+    padding: 15px;
+  }
+
+  .instructionsTitle {
+    font-size: 1.1rem;
+  }
+
+  .instructionsText {
+    font-size: 0.9rem;
+  }
+}
+
+/* Animation for letter reveal */
+@keyframes revealLetter {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.revealedLetter {
+  animation: revealLetter 0.3s ease;
+}

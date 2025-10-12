@@ -1,0 +1,67 @@
+// This is your Prisma schema file for CrackHunt Backend
+// Learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String?
+  username     String?  @unique
+  email        String?  @unique
+  password     String?
+  refreshToken String?
+  role         String   @default("player") // "player" | "admin"
+  visible      Boolean  @default(true)     // Admin can toggle visibility
+  currentLevel Int      @default(1)        // Current unlocked level
+  totalScore   Int      @default(0)        // Total score across all levels
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  
+  // Relations
+  progress UserLevelProgress[]
+  
+  @@map("users")
+}
+
+model Level {
+  id          String  @id @default(cuid())
+  name        String
+  levelNumber Int     @unique
+  description String?
+  difficulty  String? @default("medium") // easy, medium, hard
+  isLocked    Boolean @default(true)     // Level locking system
+  gameType    String? @default("puzzle") // puzzle, quiz, reaction, etc.
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Relations
+  progress UserLevelProgress[]
+  
+  @@map("levels")
+}
+
+model UserLevelProgress {
+  id            String   @id @default(cuid())
+  userId        String
+  levelId       String
+  completedTime Int?     // Score calculated as (levelNumber * 1000) - completion_time
+  isCompleted   Boolean  @default(false)
+  attempts      Int      @default(0)
+  bestTime      Int?     // Best completion time for this level
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  // Relations
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  level Level @relation(fields: [levelId], references: [id], onDelete: Cascade)
+  
+  @@unique([userId, levelId])
+  @@map("user_level_progress")
+}

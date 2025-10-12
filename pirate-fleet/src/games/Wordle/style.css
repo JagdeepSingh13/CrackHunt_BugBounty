@@ -1,0 +1,171 @@
+.wordle-screen {
+    background: linear-gradient(135deg, #1a0f0a 0%, #2a1810 100%);
+    background-attachment: fixed;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    width: 100%;
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #f4d03f;
+    padding: 20px;
+    box-sizing: border-box;
+    overflow-x: hidden;
+}
+
+.wordle-screen .word-guessing-container {
+    text-align: center;
+    background: linear-gradient(135deg, #2a1810 0%, #3d2415 100%);
+    border-radius: 20px;
+    padding: 40px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(244,208,63,0.1);
+    width: 100%;
+    max-width: 450px;
+    border: 3px solid #d4af37;
+}
+
+.wordle-screen h2 {
+    color: #f4d03f;
+    margin-bottom: 25px;
+    font-size: 2.5rem;
+    font-weight: bold;
+    text-shadow: 2px 2px 8px rgba(244,208,63,0.5), 0 0 20px rgba(212,175,55,0.3);
+}
+
+.wordle-screen .grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 20px auto;
+    width: 100%;
+}
+
+.wordle-screen .row {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+
+.wordle-screen .tile {
+    width: 55px;
+    height: 55px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.9em;
+    font-weight: bold;
+    border: 3px solid #5c3d2e;
+    background: linear-gradient(135deg, #3d2415 0%, #2a1810 100%);
+    color: #f4d03f;
+    text-transform: uppercase;
+    transition: all 0.3s ease;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+}
+
+.wordle-screen .tile.correct {
+    background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+    color: white;
+    border-color: #2ecc71;
+    box-shadow: 0 0 15px rgba(46,204,113,0.5);
+}
+
+.wordle-screen .tile.misplaced {
+    background: linear-gradient(135deg, #f4d03f 0%, #d4af37 100%);
+    color: #1a0f0a;
+    border-color: #d4af37;
+    box-shadow: 0 0 15px rgba(244,208,63,0.5);
+}
+
+.wordle-screen .tile.incorrect {
+    background: linear-gradient(135deg, #5c3d2e 0%, #4a2f1f 100%);
+    color: #8b6f47;
+    border-color: #5c3d2e;
+}
+
+.wordle-screen .correct {
+    background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+    color: white;
+    border-color: #2ecc71;
+}
+
+.wordle-screen .misplaced {
+    background: linear-gradient(135deg, #f4d03f 0%, #d4af37 100%);
+    color: #1a0f0a;
+    border-color: #d4af37;
+}
+
+.wordle-screen .incorrect {
+    background: linear-gradient(135deg, #5c3d2e 0%, #4a2f1f 100%);
+    color: #8b6f47;
+    border-color: #5c3d2e;
+}
+
+.wordle-screen .keyboard {
+    margin-top: 20px;
+}
+
+.wordle-screen .keyboard-row {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.wordle-screen .keyboard button {
+    padding: 14px;
+    font-size: 1rem;
+    cursor: pointer;
+    border: 2px solid #8b6f47;
+    background: linear-gradient(135deg, #5c3d2e 0%, #4a2f1f 100%);
+    color: #f4d03f;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    font-weight: bold;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.4);
+}
+
+.wordle-screen .keyboard button:hover {
+    background: linear-gradient(135deg, #6d4d3e 0%, #5a3f2f 100%);
+    border-color: #d4af37;
+}
+
+.wordle-screen .keyboard button.special {
+    background: linear-gradient(135deg, #d4af37 0%, #f4d03f 100%);
+    color: #1a0f0a;
+    border-color: #d4af37;
+}
+
+.wordle-screen .keyboard button.special:hover {
+    background: linear-gradient(135deg, #f4d03f 0%, #d4af37 100%);
+}
+
+.wordle-screen .message {
+    font-size: 1.3rem;
+    margin: 20px 0;
+    color: #f4d03f;
+    font-weight: 600;
+    text-shadow: 0 0 10px rgba(244,208,63,0.4);
+}
+
+.wordle-screen button {
+    margin-top: 20px;
+    padding: 15px 30px;
+    background: linear-gradient(135deg, #d4af37 0%, #f4d03f 100%);
+    color: #1a0f0a;
+    border: 2px solid #d4af37;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    box-shadow: 0 5px 20px rgba(244,208,63,0.4);
+}
+
+.wordle-screen button:hover {
+    background: linear-gradient(135deg, #f4d03f 0%, #d4af37 100%);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(244,208,63,0.6);
+}

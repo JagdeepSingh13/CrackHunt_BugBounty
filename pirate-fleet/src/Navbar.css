@@ -1,0 +1,152 @@
+/* Updated Navbar Styles */
+.navbar {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  background: linear-gradient(135deg, #26221e, #372012);
+  padding: 15px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 1000;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+  border-bottom: 3px solid #654321;
+}
+
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.skull-logo {
+  width: 50px;
+  height: 50px;
+  color: #ffe680;
+  animation: skullFloat 2s ease-in-out infinite;
+}
+
+.nav-title {
+  font-family: 'Pirata One', cursive;
+  font-size: 2rem;
+  color: #ffe680;
+  text-shadow: 0 0 20px rgba(255, 230, 128, 0.8);
+  letter-spacing: 3px;
+}
+
+.nav-links {
+  display: flex;
+  gap: 30px;
+  align-items: center;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nav-links a,
+.nav-links button {
+  font-family: 'Cinzel', serif;
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 10px 25px;
+  background: transparent;
+  color: #ffe680;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.nav-links a:hover,
+.nav-links button:hover {
+  color: #FFD700;
+  border-color: #FFD700;
+  transform: translateY(-2px);
+}
+
+.leaderboard-link {
+  background: linear-gradient(135deg, #8B4513, #654321);
+  border-color: #FFD700 !important;
+  color: #ffe680 !important;
+}
+
+.leaderboard-link:hover {
+  background: linear-gradient(135deg, #654321, #8B4513);
+  color: #FFD700 !important;
+}
+
+.user-info {
+  font-family: 'Cinzel', serif;
+  color: #FFD700;
+  font-weight: 600;
+  padding: 10px 20px;
+  background: rgba(255, 215, 0, 0.1);
+  border-radius: 8px;
+  border: 2px solid #FFD700;
+}
+
+.logout-btn {
+  background: rgba(220, 38, 38, 0.2);
+  border: 2px solid #dc2626 !important;
+  color: #ff6b6b !important;
+}
+
+.logout-btn:hover {
+  background: #dc2626;
+  color: #fff !important;
+}
+
+@keyframes skullFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .navbar {
+    padding: 12px 20px;
+    flex-wrap: wrap;
+  }
+
+  .nav-title {
+    font-size: 1.5rem;
+  }
+
+  .skull-logo {
+    width: 40px;
+    height: 40px;
+  }
+
+  .nav-links {
+    gap: 15px;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+    margin-top: 10px;
+  }
+
+  .nav-links a,
+  .nav-links button {
+    font-size: 0.9rem;
+    padding: 8px 15px;
+  }
+}
+
+@media (max-width: 480px) {
+  .nav-links a,
+  .nav-links button {
+    font-size: 0.8rem;
+    padding: 6px 12px;
+  }
+
+  .user-info {
+    padding: 6px 12px;
+  }
+}

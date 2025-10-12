@@ -1,0 +1,566 @@
+/* minesweeper.module.css - Pirate Theme */
+
+/* Main Container */
+.container {
+  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: transparent;
+  color: white;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  width: 100%;
+  overflow-x: hidden;
+}
+
+/* Start/Win Screen */
+.screen {
+  background: rgba(30, 60, 114, 0.95);
+  padding: 40px;
+  border-radius: 20px;
+  box-shadow: 
+    0 15px 35px rgba(0, 0, 0, 0.6), 
+    0 0 20px rgba(218, 165, 32, 0.3);
+  max-width: 600px;
+  width: 100%;
+  text-align: center;
+  border: 2px solid rgba(218, 165, 32, 0.5);
+  animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Title */
+.title {
+  color: #DAA520;
+  margin-bottom: 20px;
+  font-size: 3rem;
+  text-shadow: 0 0 15px rgba(218, 165, 32, 0.5);
+  letter-spacing: 2px;
+  font-weight: bold;
+}
+
+.subtitle {
+  color: #4ECDC4;
+  font-size: 1.2rem;
+  margin-bottom: 30px;
+  text-shadow: 0 0 10px rgba(78, 205, 196, 0.3);
+}
+
+/* Instructions */
+.instructions {
+  margin: 30px 0;
+  text-align: left;
+  background: rgba(42, 82, 152, 0.3);
+  padding: 20px;
+  border-radius: 10px;
+  border: 1px solid rgba(78, 205, 196, 0.2);
+}
+
+.instructionsTitle {
+  color: #4ECDC4;
+  margin-bottom: 15px;
+  font-size: 1.3rem;
+  border-bottom: 2px solid #4ECDC4;
+  padding-bottom: 10px;
+}
+
+.instructionsList {
+  list-style-type: none;
+  padding-left: 20px;
+  margin-bottom: 20px;
+}
+
+.instructionsItem {
+  margin: 10px 0;
+  position: relative;
+  color: #e0e0e0;
+  line-height: 1.6;
+}
+
+.instructionsItem::before {
+  content: "•";
+  color: #4ECDC4;
+  position: absolute;
+  left: -20px;
+  font-weight: bold;
+  font-size: 1.5em;
+}
+
+.controls {
+  margin-top: 20px;
+  padding: 15px;
+  background: rgba(222, 184, 135, 0.1);
+  border-radius: 8px;
+  border: 1px solid rgba(222, 184, 135, 0.3);
+}
+
+.controls p {
+  color: #DEB887;
+  margin: 8px 0;
+  font-size: 0.95rem;
+}
+
+/* Buttons */
+.button {
+  font-family: 'Poppins', sans-serif;
+  padding: 15px 30px;
+  font-size: 1.1rem;
+  cursor: pointer;
+  background: #4ECDC4;
+  border: none;
+  border-radius: 10px;
+  color: #000;
+  transition: all 0.3s ease;
+  margin: 10px;
+  font-weight: bold;
+  box-shadow: 0 5px 15px rgba(78, 205, 196, 0.3);
+}
+
+.button:hover {
+  transform: scale(1.05);
+  background: #45b8b0;
+  box-shadow: 0 7px 20px rgba(78, 205, 196, 0.5);
+}
+
+.button:active {
+  transform: scale(0.98);
+}
+
+.startButton {
+  background: #4ECDC4;
+  font-size: 1.3rem;
+  padding: 18px 40px;
+}
+
+.restartButton {
+  background: #FF6B6B;
+}
+
+.restartButton:hover {
+  background: #ff5252;
+}
+
+.nextLevelButton {
+  background: #2196F3;
+}
+
+.nextLevelButton:hover {
+  background: #1e88e5;
+}
+
+/* Game Container */
+.gameContainer {
+  background: rgba(30, 60, 114, 0.95);
+  padding: 30px;
+  border-radius: 20px;
+  box-shadow: 
+    0 15px 35px rgba(0, 0, 0, 0.6), 
+    0 0 20px rgba(78, 205, 196, 0.2);
+  max-width: 700px;
+  width: 100%;
+  text-align: center;
+  border: 1px solid rgba(78, 205, 196, 0.2);
+}
+
+/* Game Info Bar */
+.gameInfo {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  margin-bottom: 25px;
+  padding: 15px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  border: 1px solid rgba(78, 205, 196, 0.2);
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.gameInfo span {
+  font-size: 1.1rem;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mineCount {
+  color: #FF6B6B;
+}
+
+.flagCount {
+  color: #DEB887;
+}
+
+.timerCount {
+  color: #4ECDC4;
+}
+
+/* Minesweeper Grid */
+.grid {
+  display: grid;
+  gap: 2px;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 5px;
+  border-radius: 10px;
+  margin: 0 auto;
+  max-width: 600px;
+  justify-content: center;
+}
+
+/* Grid size variants */
+.gridEasy {
+  grid-template-columns: repeat(8, 1fr);
+}
+
+.gridMedium {
+  grid-template-columns: repeat(10, 1fr);
+}
+
+.gridHard {
+  grid-template-columns: repeat(12, 1fr);
+}
+
+/* Cell Styles */
+.cell {
+  width: 45px;
+  height: 45px;
+  background: rgba(78, 205, 196, 0.2);
+  border: 2px solid rgba(78, 205, 196, 0.4);
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+
+.cell:hover:not(.revealed):not(.flagged) {
+  background: rgba(78, 205, 196, 0.4);
+  transform: scale(1.05);
+  box-shadow: 0 0 10px rgba(78, 205, 196, 0.5);
+}
+
+.cell:active:not(.revealed):not(.flagged) {
+  transform: scale(0.95);
+}
+
+/* Revealed Cell */
+.revealed {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
+  cursor: default;
+  animation: revealCell 0.3s ease;
+}
+
+@keyframes revealCell {
+  from {
+    transform: scale(0.8);
+    opacity: 0.5;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Flagged Cell */
+.flagged {
+  background: rgba(222, 184, 135, 0.3);
+  border-color: #DEB887;
+  color: #DEB887;
+  font-size: 1.5rem;
+}
+
+/* Mine Cell */
+.mine {
+  background: rgba(255, 107, 107, 0.5);
+  border-color: #FF6B6B;
+  color: #FF6B6B;
+  font-size: 1.5rem;
+  animation: explode 0.4s ease;
+}
+
+@keyframes explode {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.3);
+    background: rgba(255, 107, 107, 0.8);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Number Colors */
+.number1 { color: #2196F3; } /* Blue */
+.number2 { color: #4CAF50; } /* Green */
+.number3 { color: #FF6B6B; } /* Red */
+.number4 { color: #9C27B0; } /* Purple */
+.number5 { color: #FF9800; } /* Orange */
+.number6 { color: #00BCD4; } /* Cyan */
+.number7 { color: #795548; } /* Brown */
+.number8 { color: #607D8B; } /* Gray */
+
+/* Empty Cell (0 mines) */
+.empty {
+  background: rgba(42, 82, 152, 0.3);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Modal Overlay */
+.modalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.85);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  animation: fadeIn 0.3s ease;
+}
+
+.modal {
+  background: linear-gradient(145deg, #1e1e1e, #2a2a2a);
+  padding: 40px;
+  border-radius: 15px;
+  text-align: center;
+  box-shadow: 
+    0 10px 40px rgba(0, 0, 0, 0.8),
+    0 0 30px rgba(78, 205, 196, 0.3);
+  width: 90%;
+  max-width: 500px;
+  border: 2px solid #4ECDC4;
+  animation: scaleIn 0.3s ease;
+}
+
+@keyframes scaleIn {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.modal h3 {
+  margin-top: 0;
+  font-size: 2.5rem;
+  margin-bottom: 20px;
+}
+
+.modal.win h3 {
+  color: #4CAF50;
+  text-shadow: 0 0 15px rgba(76, 175, 80, 0.5);
+}
+
+.modal.lose h3 {
+  color: #FF6B6B;
+  text-shadow: 0 0 15px rgba(255, 107, 107, 0.5);
+}
+
+.modal p {
+  color: #e0e0e0;
+  font-size: 1.3rem;
+  margin: 15px 0;
+}
+
+.winStats {
+  margin: 25px 0;
+  padding: 20px;
+  background: rgba(42, 82, 152, 0.3);
+  border-radius: 10px;
+}
+
+.winStats p {
+  color: #DEB887;
+  font-size: 1.2rem;
+  margin: 10px 0;
+}
+
+.modalButtons {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  margin-top: 30px;
+  flex-wrap: wrap;
+}
+
+/* Difficulty Selector */
+.difficultySelector {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  margin: 25px 0;
+  flex-wrap: wrap;
+}
+
+.difficultyButton {
+  padding: 12px 25px;
+  font-size: 1rem;
+  background: rgba(78, 205, 196, 0.2);
+  color: #4ECDC4;
+  border: 2px solid #4ECDC4;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: bold;
+}
+
+.difficultyButton:hover {
+  background: #4ECDC4;
+  color: #000;
+  transform: scale(1.05);
+}
+
+.difficultyButton.active {
+  background: #4ECDC4;
+  color: #000;
+  box-shadow: 0 0 15px rgba(78, 205, 196, 0.5);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .container {
+    padding: 10px;
+  }
+
+  .screen, .gameContainer {
+    padding: 25px 20px;
+  }
+
+  .title {
+    font-size: 2.2rem;
+  }
+
+  .subtitle {
+    font-size: 1rem;
+  }
+
+  .cell {
+    width: 38px;
+    height: 38px;
+    font-size: 1rem;
+  }
+
+  .button {
+    padding: 12px 20px;
+    font-size: 1rem;
+  }
+
+  .gameInfo {
+    font-size: 0.95rem;
+    padding: 12px;
+  }
+
+  .modal {
+    padding: 30px 20px;
+    width: 95%;
+  }
+
+  .modal h3 {
+    font-size: 2rem;
+  }
+
+  .modalButtons {
+    flex-direction: column;
+  }
+
+  .modalButtons .button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .title {
+    font-size: 1.8rem;
+  }
+
+  .cell {
+    width: 32px;
+    height: 32px;
+    font-size: 0.9rem;
+  }
+
+  .button {
+    padding: 10px 15px;
+    font-size: 0.9rem;
+  }
+
+  .instructions {
+    padding: 15px;
+  }
+
+  .instructionsTitle {
+    font-size: 1.1rem;
+  }
+
+  .gameInfo {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .difficultySelector {
+    flex-direction: column;
+  }
+
+  .difficultyButton {
+    width: 100%;
+  }
+}
+
+/* Loading Animation */
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.loading {
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+/* Confetti Animation for Win */
+.confetti {
+  position: fixed;
+  width: 10px;
+  height: 10px;
+  background: #4CAF50;
+  position: absolute;
+  animation: confettiFall 3s linear forwards;
+}
+
+@keyframes confettiFall {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(100vh) rotate(720deg);
+    opacity: 0;
+  }
+}

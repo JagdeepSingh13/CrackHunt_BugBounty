@@ -1,0 +1,210 @@
+/* Simon Says game styles - scoped to work within GameWrapper */
+.simon-container {
+    text-align: center;
+    max-width: 550px;
+    width: 100%;
+    background: linear-gradient(135deg, #2a1810 0%, #3d2415 100%);
+    border-radius: 20px;
+    padding: 40px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(244,208,63,0.1);
+    border: 3px solid #d4af37;
+}
+
+.simon-container h1 {
+    font-size: 3.2rem;
+    margin-bottom: 20px;
+    color: #f4d03f;
+    text-shadow: 2px 2px 8px rgba(244,208,63,0.5), 0 0 20px rgba(212,175,55,0.3);
+    letter-spacing: 3px;
+    font-weight: bold;
+}
+
+.score {
+    font-size: 1.6rem;
+    margin-bottom: 30px;
+    color: #f4d03f;
+    text-shadow: 0 0 10px rgba(244,208,63,0.5);
+    font-weight: 600;
+    background-color: rgba(20,10,5,0.4);
+    padding: 10px 25px;
+    border-radius: 10px;
+    border: 2px solid #8b6f47;
+    display: inline-block;
+}
+
+.simon-board {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 20px;
+    width: 380px;
+    height: 380px;
+    margin: 0 auto 30px;
+    position: relative;
+    perspective: 1000px;
+    padding: 10px;
+    background-color: rgba(20,10,5,0.3);
+    border-radius: 15px;
+    border: 2px solid #8b6f47;
+}
+
+.simon-button {
+    border: 4px solid #8b6f47;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 
+      0 10px 20px rgba(0, 0, 0, 0.5),
+      inset 0 0 15px rgba(244, 208, 63, 0.1);
+    transform: scale(0.95);
+}
+
+.simon-button:hover {
+    transform: scale(1) rotate(3deg);
+    border-color: #d4af37;
+}
+
+.simon-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.simon-button::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(
+      circle at center, 
+      rgba(244, 208, 63, 0.4) 0%, 
+      transparent 70%
+    );
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.simon-button.active::before {
+    opacity: 1;
+}
+
+.simon-button.red {
+    background-color: #c41e3a;
+    box-shadow: 
+      0 0 20px #c41e3a,
+      inset 0 0 15px rgba(196, 30, 58, 0.5);
+}
+
+.simon-button.blue {
+    background-color: #4a9eff;
+    box-shadow: 
+      0 0 20px #4a9eff,
+      inset 0 0 15px rgba(74, 158, 255, 0.5);
+}
+
+.simon-button.green {
+    background-color: #2ecc71;
+    box-shadow: 
+      0 0 20px #2ecc71,
+      inset 0 0 15px rgba(46, 204, 113, 0.5);
+}
+
+.simon-button.yellow {
+    background-color: #f4d03f;
+    box-shadow: 
+      0 0 20px #f4d03f,
+      inset 0 0 15px rgba(244, 208, 63, 0.5);
+}
+
+.simon-button.active {
+    transform: scale(1.08);
+    filter: brightness(1.5);
+    border-color: #fff;
+}
+
+.start-button, .game-over button {
+    background: linear-gradient(145deg, #d4af37, #f4d03f);
+    color: #1a0f0a;
+    border: 2px solid #d4af37;
+    padding: 15px 30px;
+    font-size: 1.3rem;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 20px rgba(244,208,63,0.4);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-weight: bold;
+}
+
+.start-button:hover, .game-over button:hover {
+    background: linear-gradient(145deg, #f4d03f, #d4af37);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(244,208,63,0.6);
+}
+
+.game-over {
+    background: linear-gradient(145deg, #2a1810, #3d2415);
+    padding: 35px;
+    border-radius: 20px;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 80%;
+    max-width: 450px;
+    box-shadow: 
+      0 25px 50px rgba(0, 0, 0, 0.8),
+      0 0 30px rgba(212, 175, 55, 0.3);
+    text-align: center;
+    border: 3px solid #d4af37;
+}
+
+.game-over h2 {
+    color: #ff6b6b;
+    margin-top: 0;
+    text-shadow: 2px 2px 8px rgba(255, 107, 107, 0.5);
+    font-size: 2rem;
+}
+
+@media (max-width: 400px) {
+    .simon-board {
+      width: 280px;
+      height: 280px;
+      gap: 15px;
+    }
+    
+    .simon-container h1 {
+      font-size: 2.2rem;
+    }
+}
+
+/* Additional Glow Animation for Pattern */
+@keyframes pulse-glow {
+    0% {
+      transform: scale(1);
+      box-shadow: 
+        0 0 10px rgba(255, 255, 255, 0.3),
+        inset 0 0 10px rgba(255, 255, 255, 0.3);
+    }
+    50% {
+      transform: scale(1.05);
+      box-shadow: 
+        0 0 20px rgba(255, 255, 255, 0.5),
+        inset 0 0 20px rgba(255, 255, 255, 0.5);
+    }
+    100% {
+      transform: scale(1);
+      box-shadow: 
+        0 0 10px rgba(255, 255, 255, 0.3),
+        inset 0 0 10px rgba(255, 255, 255, 0.3);
+    }
+}
+
+.simon-button.pattern-active {
+    animation: pulse-glow 0.5s ease-in-out;
+}
+
