@@ -52,7 +52,7 @@ export const registerUser = async (req, res) => {
     // Create user
     const newUser = await db.user.create({
       data: {
-        username: sanitizedData.username,
+        username: sanitizedData.username.toLowerCase(),
         email: sanitizedData.email,
         password: hashedPassword,
         name: sanitizedData.name || sanitizedData.username,
