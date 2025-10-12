@@ -114,9 +114,13 @@ export const registerUser = async (req, res) => {
 export const loginUser = async (req, res) => {
     try {
         const { email, password } = req.body;
+
+        // Sanitize inputs
+        const sanitizedEmail = sanitizeInput(email);
+        const sanitizedPassword = sanitizeInput(password);
         
         // Validation
-        if (!email || !password) {
+        if (!sanitizedEmail || !sanitizedPassword) {
             return res.status(400).json({ 
                 success: false,
                 message: "Email and password are required" 
@@ -125,7 +129,7 @@ export const loginUser = async (req, res) => {
         
         // Find user
         const user = await db.user.findUnique({ 
-            where: { email },
+            where: { email: sanitizedEmail },
             select: {
                 id: true,
                 username: true,
@@ -143,7 +147,7 @@ export const loginUser = async (req, res) => {
         }
         
         // Verify password
-        const isPasswordValid = await bcrypt.compare(password, user.password);
+        const isPasswordValid = await bcrypt.compare(sanitizedPassword, user.password);
         if (!isPasswordValid) {
             return res.status(401).json({ 
                 success: false,

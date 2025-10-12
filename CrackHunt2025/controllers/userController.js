@@ -48,7 +48,7 @@ export const updateScore = async (req, res) => {
         
         // Verify level exists
         const level = await db.level.findUnique({
-            where: { id: level_completed },
+            where: { id: sanitizedLevelCompleted },
             select: { id: true, levelNumber: true, name: true }
         });
         
@@ -102,7 +102,7 @@ export const updateScore = async (req, res) => {
             where: {
                 userId_levelId: {
                     userId,
-                    levelId: level_completed
+                    levelId: sanitizedLevelCompleted
                 }
             }
         });
@@ -126,7 +126,7 @@ export const updateScore = async (req, res) => {
             where: { 
                 userId_levelId: { 
                     userId, 
-                    levelId: level_completed 
+                    levelId: sanitizedLevelCompleted 
                 } 
             },
             update: { 
@@ -137,7 +137,7 @@ export const updateScore = async (req, res) => {
             },
             create: {
                 userId,
-                levelId: level_completed,
+                levelId: sanitizedLevelCompleted,
                 completedTime: score,
                 isCompleted: true,
                 attempts: 1,
@@ -169,7 +169,9 @@ export const updateScore = async (req, res) => {
 
 export const getLeaderboard = async (req, res) => {
     try {
-        const { limit = 50, offset = 0 } = req.query;
+        const { limit, offset } = req.query;
+        const sanitizedLimit = sanitizeInput(limit || "50");
+        const sanitizedOffset = sanitizeInput(offset || "0");
         
         const users = await db.user.findMany({
             select: {
@@ -188,8 +190,8 @@ export const getLeaderboard = async (req, res) => {
                     }
                 }
             },
-            take: parseInt(limit),
-            skip: parseInt(offset)
+            take: parseInt(sanitizedLimit),
+            skip: parseInt(sanitizedOffset)
         });
         
         const leaderboardData = users.map(user => {
