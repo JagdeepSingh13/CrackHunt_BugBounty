@@ -44,54 +44,55 @@ const MazeGame = () => {
     return grid;
   }, [mazeWidth, mazeHeight]);
 
-  // Find shortest path using BFS
-  const findShortestPath = useCallback((maze, start, end) => {
-    const queue = [{ pos: start, path: [start] }];
-    const visited = new Set([`${start.x},${start.y}`]);
-    const directions = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-    
-    while (queue.length > 0) {
-      const { pos, path } = queue.shift();
-      
-      // Check if we've reached the end
-      if (pos.x === end.x && pos.y === end.y) {
-        return path;
-      }
-      
-      // Explore neighbors
-      for (const [dx, dy] of directions) {
-        const nx = pos.x + dx;
-        const ny = pos.y + dy;
-        
-        // Check boundaries and if it's a path (0) or goal (2) and not visited
-        if (ny >= 0 && ny < maze.length && nx >= 0 && nx < maze[0].length && 
-            (maze[ny][nx] === 0 || maze[ny][nx] === 2) && 
-            !visited.has(`${nx},${ny}`)) {
-          visited.add(`${nx},${ny}`);
-          queue.push({ 
-            pos: { x: nx, y: ny }, 
-            path: [...path, { x: nx, y: ny }] 
-          });
-        }
-      }
-    }
-    
-    return []; // No path found
-  }, []);
-
   // Initialize game
-  useEffect(() => {
-    resetGame();
-  }, []);
-
-  const resetGame = () => {
+  const resetGame = useCallback(() => {
     const newMaze = generateMaze();
     setMaze(newMaze);
     setPlayerPos({ x: 1, y: 1 });
     setGameWon(false);
     setShortestPath([]);
     setShowShortestPath(false);
-  };
+  }, [generateMaze]);
+
+  // Find shortest path using BFS
+  const findShortestPath = useCallback((maze, start, end) => {
+    const queue = [{ pos: start, path: [start] }];
+    const visited = new Set([`${start.x},${start.y}`]);
+    const directions = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+    while (queue.length > 0) {
+      const { pos, path } = queue.shift();
+
+      // Check if we've reached the end
+      if (pos.x === end.x && pos.y === end.y) {
+        return path;
+      }
+
+      // Explore neighbors
+      for (const [dx, dy] of directions) {
+        const nx = pos.x + dx;
+        const ny = pos.y + dy;
+
+        // Check boundaries and if it's a path (0) or goal (2) and not visited
+        if (ny >= 0 && ny < maze.length && nx >= 0 && nx < maze[0].length &&
+            (maze[ny][nx] === 0 || maze[ny][nx] === 2) &&
+            !visited.has(`${nx},${ny}`)) {
+          visited.add(`${nx},${ny}`);
+          queue.push({
+            pos: { x: nx, y: ny },
+            path: [...path, { x: nx, y: ny }]
+          });
+        }
+      }
+    }
+
+    return []; // No path found
+  }, []);
+
+  // Initialize game
+  useEffect(() => {
+    resetGame();
+  }, [resetGame]);
 
   // Update shortest path when player moves or maze changes
   useEffect(() => {
@@ -105,10 +106,10 @@ const MazeGame = () => {
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (gameWon) return;
-      
+
       let newX = playerPos.x;
       let newY = playerPos.y;
-      
+
       switch (e.key) {
         case 'ArrowUp':
           newY -= 1;
@@ -125,12 +126,12 @@ const MazeGame = () => {
         default:
           return;
       }
-      
+
       // Check if move is valid (within bounds and not a wall)
       if (newY >= 0 && newY < maze.length && newX >= 0 && newX < maze[0].length) {
         if (maze[newY][newX] === 0 || maze[newY][newX] === 2) {
           setPlayerPos({ x: newX, y: newY });
-          
+
           // Check if reached the end
           if (maze[newY][newX] === 2) {
             setGameWon(true);
@@ -138,10 +139,10 @@ const MazeGame = () => {
         }
       }
     };
-    
+
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [playerPos, maze, gameWon]);
+  }, [playerPos, maze, gameWon, resetGame]);
 
   // Render maze cell
   const renderCell = (cell, rowIndex, colIndex) => {
