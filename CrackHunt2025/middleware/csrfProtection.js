@@ -11,7 +11,12 @@ import crypto from 'crypto';
  * @returns {string} CSRF token
  */
 export const generateCsrfToken = () => {
-  return crypto.randomBytes(32).toString('hex');
+  // Use CSRF_SECRET from environment variables if available, otherwise generate random
+  const secret = process.env.CSRF_SECRET || crypto.randomBytes(32).toString('hex');
+  return crypto
+    .createHmac('sha256', secret)
+    .update(crypto.randomBytes(32))
+    .digest('hex');
 };
 
 /**
@@ -47,11 +52,11 @@ export const verifyCsrfToken = (req, res, next) => {
   }
   
   // Skip CSRF for auth routes (they need to set tokens first)
-  if (req.path.includes('/auth/login') || 
-      req.path.includes('/auth/register') || 
-      req.path.includes('/csrf-token') ||
-      req.path.includes('/auth/refresh') ||
-      req.path.includes('/auth/logout')) {
+  if (req.path === '/api/auth/login' || 
+      req.path === '/api/auth/register' || 
+      req.path === '/api/csrf-token' ||
+      req.path === '/api/auth/refresh' ||
+      req.path === '/api/auth/logout') {
     console.log(`Skipping CSRF for auth route: ${req.path}`);
     return next();
   }
@@ -76,7 +81,7 @@ export const verifyCsrfToken = (req, res, next) => {
   
   // Verify token exists in both cookie and request
   if (!cookieToken) {
-    console.log(`CSRF Error: No cookie token for ${req.path}`);
+    console.warn(`CSRF Error: No cookie token for ${req.method} ${req.path}`);
     return res.status(403).json({
       success: false,
       message: 'CSRF token missing in cookie'
@@ -84,7 +89,7 @@ export const verifyCsrfToken = (req, res, next) => {
   }
   
   if (!requestToken) {
-    console.log(`CSRF Error: No request token for ${req.path}`);
+    console.warn(`CSRF Error: No request token for ${req.method} ${req.path}`);
     return res.status(403).json({
       success: false,
       message: 'CSRF token missing in request'
@@ -92,14 +97,24 @@ export const verifyCsrfToken = (req, res, next) => {
   }
   
   // Compare tokens using timing-safe comparison
-  if (!crypto.timingSafeEqual(Buffer.from(cookieToken), Buffer.from(requestToken))) {
+  try {
+    if (!crypto.timingSafeEqual(Buffer.from(cookieToken), Buffer.from(requestToken))) {
+      console.warn(`CSRF Error: Invalid token for ${req.method} ${req.path}`);
+      return res.status(403).json({
+        success: false,
+        message: 'Invalid CSRF token'
+      });
+    }
+  } catch (error) {
+    console.error(`CSRF Error: Token comparison failed for ${req.method} ${req.path}`, error);
     return res.status(403).json({
       success: false,
-      message: 'Invalid CSRF token'
+      message: 'Invalid CSRF token format'
     });
   }
   
   // Token is valid, proceed
+  console.log(`CSRF validation successful for ${req.method} ${req.path}`);
   next();
 };
 
@@ -117,7 +132,7 @@ export const csrfProtection = (exemptPaths = []) => {
     // Check if current path is exempt
     const isExempt = exemptPaths.some(path => {
       if (typeof path === 'string') {
-        return req.path === path || req.path.startsWith(path);
+        return req.path === path;
       }
       if (path instanceof RegExp) {
         return path.test(req.path);
@@ -125,9 +140,8 @@ export const csrfProtection = (exemptPaths = []) => {
       return false;
     });
     
-    console.log(`CSRF Check: ${req.method} ${req.path} - Exempt: ${isExempt}`);
-    
     if (isExempt) {
+      console.log(`CSRF Check: ${req.method} ${req.path} - Exempt: ${isExempt}`);
       return next();
     }
     
