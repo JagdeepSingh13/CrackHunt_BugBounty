@@ -33,14 +33,12 @@ const Minesweeper = () => {
   const updateUserScore = async () => {
     try {
       const token = localStorage.getItem('accessToken');
+      const baseURL = process.env.REACT_APP_API_URL || 'http://localhost:8000/api';
       const response = await axios.post(
-        'http://localhost:8000/api/games/update-progress',
+        `${baseURL}/game/complete/${currentLevel}`,
         {
-          levelId: currentLevel,
-          completionTime: time,
-          isCompleted: true,
-          moves: moves,
-          score: calculateScore()
+          completionTime: time * 1000, // Convert to milliseconds
+          gameData: { moves, difficulty }
         },
         {
           headers: { Authorization: `Bearer ${token}` },

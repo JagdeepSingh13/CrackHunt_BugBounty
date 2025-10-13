@@ -52,14 +52,7 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Get CSRF token
-  const getCSRFToken = async () => {
-    try {
-      await axios.get("/csrf-token");
-    } catch (error) {
-      console.error("Failed to get CSRF token:", error);
-    }
-  };
+
 
   useEffect(() => {
     const initializeAuth = async () => {
@@ -98,7 +91,7 @@ export const AuthProvider = ({ children }) => {
     };
 
     initializeAuth();
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const refreshAccessToken = async () => {
     try {

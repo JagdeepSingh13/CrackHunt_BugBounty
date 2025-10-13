@@ -450,3 +450,27 @@ body {
     font-size: 1.5rem;
   }
 }
+
+/* Dark Mode Support */
+@media (prefers-color-scheme: dark) {
+  .app {
+    background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 50%, #1a1a1a 100%);
+  }
+
+  .navbar {
+    background: linear-gradient(180deg, #2d2d2d 0%, #1a1a1a 100%);
+  }
+
+  .leaderboard-table {
+    background: rgba(45, 45, 45, 0.92);
+    color: #e0e0e0;
+  }
+
+  .leaderboard-table th {
+    color: #ffd700;
+  }
+
+  .leaderboard-table td {
+    color: #e0e0e0;
+  }
+}

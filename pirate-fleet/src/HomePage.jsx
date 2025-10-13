@@ -1,5 +1,8 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
+import ParticleBackground from "./components/ParticleBackground";
+import AnimatedCounter from "./components/AnimatedCounter";
+import GameStats from "./components/GameStats";
 import "./HomePage.css";
 
 const HomePage = () => {
@@ -7,6 +10,9 @@ const HomePage = () => {
 
   return (
     <div className="homepage-container">
+      {/* Particle Background */}
+      <ParticleBackground />
+
       {/* Background Image */}
       <div className="pirate-bg">
         <img src="/pirate-map-bg.jpg" alt="Pirate Map" className="bg-image" />
@@ -31,18 +37,23 @@ const HomePage = () => {
         <div className="info-cards">
           <div className="info-card">
             <div className="card-icon">🎮</div>
-            <h3>16 CHALLENGES</h3>
+            <h3><AnimatedCounter target={16} /> CHALLENGES</h3>
             <p>Test your wit across diverse puzzles</p>
           </div>
           <div className="info-card">
             <div className="card-icon">🏆</div>
-            <h3>COMPETE</h3>
+            <h3><AnimatedCounter target={1000} suffix="+" /> PLAYERS</h3>
             <p>Race against other pirates</p>
           </div>
           <div className="info-card">
             <div className="card-icon">💎</div>
-            <h3>TREASURES</h3>
+            <h3><AnimatedCounter target={50000} suffix="+" /> TREASURES</h3>
             <p>Unlock rewards and glory</p>
+          </div>
+          <div className="info-card">
+            <div className="card-icon">🚀</div>
+            <h3>24-HOUR BOUNTY</h3>
+            <p>Join the Hacktoberfest challenge!</p>
           </div>
         </div>
 
@@ -54,6 +65,9 @@ const HomePage = () => {
             <span>🏆</span> VIEW LEADERBOARD
           </button>
         </div>
+
+        {/* Live Game Stats */}
+        <GameStats />
 
         {/* Feature Highlights */}
         <div className="features">

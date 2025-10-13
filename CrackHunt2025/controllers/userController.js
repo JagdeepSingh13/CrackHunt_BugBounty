@@ -1,30 +1,35 @@
 import { db } from "../lib/db.js";
+import { sanitizeInput } from "../lib/validation.js";
 
 
 export const updateScore = async (req, res) => {
     try {
         const { userId } = req;
         const { level_completed, completion_time } = req.body;
-        
+
+        // Sanitize inputs
+        const sanitizedLevelCompleted = sanitizeInput(level_completed);
+        const sanitizedCompletionTime = sanitizeInput(completion_time);
+
         // Validation
         if (!userId) {
-            return res.status(400).json({ 
+            return res.status(400).json({
                 success: false,
-                message: "User not found" 
+                message: "User not found"
             });
         }
-        
-        if (!level_completed || !completion_time) {
-            return res.status(400).json({ 
+
+        if (!sanitizedLevelCompleted || !sanitizedCompletionTime) {
+            return res.status(400).json({
                 success: false,
-                message: "Level ID and completion time are required" 
+                message: "Level ID and completion time are required"
             });
         }
-        
-        if (completion_time < 0) {
-            return res.status(400).json({ 
+
+        if (sanitizedCompletionTime < 0) {
+            return res.status(400).json({
                 success: false,
-                message: "Completion time must be positive" 
+                message: "Completion time must be positive"
             });
         }
         
@@ -43,7 +48,7 @@ export const updateScore = async (req, res) => {
         
         // Verify level exists
         const level = await db.level.findUnique({
-            where: { id: level_completed },
+            where: { id: sanitizedLevelCompleted },
             select: { id: true, levelNumber: true, name: true }
         });
         
@@ -97,7 +102,7 @@ export const updateScore = async (req, res) => {
             where: {
                 userId_levelId: {
                     userId,
-                    levelId: level_completed
+                    levelId: sanitizedLevelCompleted
                 }
             }
         });
@@ -121,7 +126,7 @@ export const updateScore = async (req, res) => {
             where: { 
                 userId_levelId: { 
                     userId, 
-                    levelId: level_completed 
+                    levelId: sanitizedLevelCompleted 
                 } 
             },
             update: { 
@@ -132,7 +137,7 @@ export const updateScore = async (req, res) => {
             },
             create: {
                 userId,
-                levelId: level_completed,
+                levelId: sanitizedLevelCompleted,
                 completedTime: score,
                 isCompleted: true,
                 attempts: 1,
@@ -164,7 +169,9 @@ export const updateScore = async (req, res) => {
 
 export const getLeaderboard = async (req, res) => {
     try {
-        const { limit = 50, offset = 0 } = req.query;
+        const { limit, offset } = req.query;
+        const sanitizedLimit = sanitizeInput(limit || "50");
+        const sanitizedOffset = sanitizeInput(offset || "0");
         
         const users = await db.user.findMany({
             select: {
@@ -183,8 +190,8 @@ export const getLeaderboard = async (req, res) => {
                     }
                 }
             },
-            take: parseInt(limit),
-            skip: parseInt(offset)
+            take: parseInt(sanitizedLimit),
+            skip: parseInt(sanitizedOffset)
         });
         
         const leaderboardData = users.map(user => {

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import './style.css';
 
 const KakuroGame = () => {
@@ -85,18 +85,18 @@ const KakuroGame = () => {
     return true;
   };
 
-  const handleKeyDown = (e) => {
+  const handleKeyDown = useCallback((e) => {
     if (e.key >= '0' && e.key <= '9') {
       handleNumberInput(parseInt(e.key));
     }
-  };
+  }, [selectedCell]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     window.addEventListener('keydown', handleKeyDown);
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [selectedCell, playerGrid]);
+  }, [selectedCell, playerGrid, handleKeyDown]);
 
   return (
     <div className="kakuro-container">
