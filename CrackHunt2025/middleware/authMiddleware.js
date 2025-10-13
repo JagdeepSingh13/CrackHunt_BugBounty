@@ -22,38 +22,40 @@ export const verifyToken = (req, res, next) => {
             });
         }
     
-        jwt.verify(token, process.env.JWT_SECRET, (err, decoded) => {
-            if (err) {
-                console.error('Token verification error:', err.message);
-                
-                if (err.name === 'TokenExpiredError') {
-                    return res.status(401).json({
-                        success: false,
-                        message: 'Access token has expired'
-                    });
-                }
-                
-                if (err.name === 'JsonWebTokenError') {
-                    return res.status(401).json({
-                        success: false,
-                        message: 'Invalid access token'
-                    });
-                }
-                
+        // Verify token synchronously
+        let decoded;
+        try {
+            decoded = jwt.verify(token, process.env.JWT_SECRET);
+        } catch (err) {
+            console.error('Token verification error:', err.message);
+            
+            if (err.name === 'TokenExpiredError') {
                 return res.status(401).json({
                     success: false,
-                    message: 'Token verification failed'
+                    message: 'Access token has expired'
                 });
             }
             
-            req.userId = decoded.id;
-            req.userRole = decoded.role;
-            next();
-        });
+            if (err.name === 'JsonWebTokenError') {
+                return res.status(401).json({
+                    success: false,
+                    message: 'Invalid access token'
+                });
+            }
+            
+            return res.status(401).json({
+                success: false,
+                message: 'Token verification failed'
+            });
+        }
+        
+        req.userId = decoded.id;
+        req.userRole = decoded.role;
+        next();
         
     } catch (error) {
         console.error('Auth middleware error:', error);
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: 'Internal server error in authentication'
         });
@@ -72,38 +74,39 @@ export const verifyRefreshToken = (req, res, next) => {
             });
         }
         
-    
-        jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET, (err, decoded) => {
-            if (err) {
-                console.error('Refresh token verification error:', err.message);
-                
-                if (err.name === 'TokenExpiredError') {
-                    return res.status(401).json({
-                        success: false,
-                        message: 'Refresh token has expired'
-                    });
-                }
-                
-                if (err.name === 'JsonWebTokenError') {
-                    return res.status(401).json({
-                        success: false,
-                        message: 'Invalid refresh token'
-                    });
-                }
-                
+        // Verify refresh token synchronously
+        let decoded;
+        try {
+            decoded = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET);
+        } catch (err) {
+            console.error('Refresh token verification error:', err.message);
+            
+            if (err.name === 'TokenExpiredError') {
                 return res.status(401).json({
                     success: false,
-                    message: 'Refresh token verification failed'
+                    message: 'Refresh token has expired'
                 });
             }
             
-            req.userId = decoded.id;
-            next();
-        });
+            if (err.name === 'JsonWebTokenError') {
+                return res.status(401).json({
+                    success: false,
+                    message: 'Invalid refresh token'
+                });
+            }
+            
+            return res.status(401).json({
+                success: false,
+                message: 'Refresh token verification failed'
+            });
+        }
+        
+        req.userId = decoded.id;
+        next();
         
     } catch (error) {
         console.error('Refresh token middleware error:', error);
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: 'Internal server error in refresh token verification'
         });
@@ -125,29 +128,32 @@ export const optionalAuth = async (req, res, next) => {
             return next(); 
         }
         
-        jwt.verify(token, process.env.JWT_SECRET, async (err, decoded) => {
-            if (err) {
-                return next(); 
+        // Verify token synchronously
+        let decoded;
+        try {
+            decoded = jwt.verify(token, process.env.JWT_SECRET);
+        } catch (err) {
+            // If token is invalid/expired, just continue without authentication
+            return next(); 
+        }
+        
+        // Get user details from database
+        const user = await db.user.findUnique({
+            where: { id: decoded.id },
+            select: {
+                id: true,
+                username: true,
+                email: true,
+                role: true,
+                visible: true
             }
-            
-            // Get user details from database
-            const user = await db.user.findUnique({
-                where: { id: decoded.id },
-                select: {
-                    id: true,
-                    username: true,
-                    email: true,
-                    role: true,
-                    visible: true
-                }
-            });
-            
-            if (user) {
-                req.userId = user.id;
-                req.user = user;
-            }
-            next();
         });
+        
+        if (user) {
+            req.userId = user.id;
+            req.user = user;
+        }
+        next();
         
     } catch (error) {
         console.error('Optional auth middleware error:', error);

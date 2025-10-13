@@ -245,34 +245,35 @@ export const refreshToken = async (req, res) => {
             });
         }
         
-        // Verify refresh token
-        jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET, (err, decoded) => {
-            if (err) {
-                return res.status(403).json({ 
-                    success: false,
-                    message: "Invalid refresh token" 
-                });
-            }
-            
-            // Generate new access token
-            const newAccessToken = jwt.sign(
-                { id: user.id }, 
-                process.env.JWT_SECRET, 
-                { expiresIn: "1d" }
-            );
-            
-            res.status(200).json({
-                success: true,
-                message: "Token refreshed successfully",
-                data: {
-                    accessToken: newAccessToken
-                }
+        // Verify refresh token synchronously
+        let decoded;
+        try {
+            decoded = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET);
+        } catch (err) {
+            return res.status(403).json({ 
+                success: false,
+                message: "Invalid refresh token" 
             });
+        }
+        
+        // Generate new access token
+        const newAccessToken = jwt.sign(
+            { id: user.id }, 
+            process.env.JWT_SECRET, 
+            { expiresIn: "1d" }
+        );
+        
+        return res.status(200).json({
+            success: true,
+            message: "Token refreshed successfully",
+            data: {
+                accessToken: newAccessToken
+            }
         });
         
     } catch (error) {
         console.error("Token refresh error:", error);
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: "Internal server error during token refresh"
         });
