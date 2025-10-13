@@ -227,27 +227,61 @@ export const logoutUser = async (req, res) => {
  * Refresh access token
  */
 export const refreshToken = async (req, res) => {
-  try {
-    const { refreshToken } = req.body;
-
-    if (!refreshToken) {
-      return res.status(403).json({
-        success: false,
-        message: "Refresh token is required",
-      });
-    }
-
-    // Find user by refresh token
-    const user = await db.user.findFirst({
-      where: { refreshToken },
-      select: { id: true },
-    });
-
-    if (!user) {
-      return res.status(403).json({
-        success: false,
-        message: "Invalid refresh token",
-      });
+    try {
+        const { refreshToken } = req.body;
+        
+        if (!refreshToken) {
+            return res.status(403).json({ 
+                success: false,
+                message: "Refresh token is required" 
+            });
+        }
+        
+        // Find user by refresh token
+        const user = await db.user.findFirst({ 
+            where: { refreshToken },
+            select: { id: true }
+        });
+        
+        if (!user) {
+            return res.status(403).json({ 
+                success: false,
+                message: "Invalid refresh token" 
+            });
+        }
+        
+        // Verify refresh token synchronously
+        let decoded;
+        try {
+            decoded = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET);
+        } catch (err) {
+            return res.status(403).json({ 
+                success: false,
+                message: "Invalid refresh token" 
+            });
+        }
+        
+        // Generate new access token
+        const newAccessToken = jwt.sign(
+            { id: user.id }, 
+            process.env.JWT_SECRET, 
+            { expiresIn: "1d" }
+        );
+        
+        return res.status(200).json({
+            success: true,
+            message: "Token refreshed successfully",
+            data: {
+                accessToken: newAccessToken
+            }
+        });
+        
+    } catch (error) {
+        console.error("Token refresh error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error during token refresh"
+        });
     }
 
     // Verify refresh token
