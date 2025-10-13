@@ -234,25 +234,25 @@ export const logoutUser = async (req, res) => {
  */
 export const refreshToken = async (req, res) => {
     try {
-        const { refreshToken } = req.body;
-        
+        const refreshToken = req.cookies.refreshToken;
+
         if (!refreshToken) {
-            return res.status(403).json({ 
+            return res.status(403).json({
                 success: false,
-                message: "Refresh token is required" 
+                message: "Refresh token is required"
             });
         }
-        
+
         // Find user by refresh token
-        const user = await db.user.findFirst({ 
+        const user = await db.user.findFirst({
             where: { refreshToken },
             select: { id: true }
         });
-        
+
         if (!user) {
-            return res.status(403).json({ 
+            return res.status(403).json({
                 success: false,
-                message: "Invalid refresh token" 
+                message: "Invalid refresh token"
             });
         }
         
