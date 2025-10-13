@@ -1,10 +1,12 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import axios from "axios";
+import { authAPI } from "./services/api";
 
 const AuthContext = createContext();
 
 // Configure axios defaults
-axios.defaults.baseURL = process.env.REACT_APP_API_URL || "http://localhost:8000/api";
+axios.defaults.baseURL =
+  process.env.REACT_APP_API_URL || "http://localhost:8000/api";
 axios.defaults.withCredentials = true; // Enable cookies for CSRF tokens
 
 // Track if we're currently fetching CSRF token to prevent infinite loop
@@ -14,20 +16,23 @@ let isFetchingCSRF = false;
 axios.interceptors.request.use(
   async (config) => {
     // Skip CSRF for exempt routes (auth routes and CSRF token endpoint)
-    if (config.url?.includes('/auth/') || 
-        config.url?.includes('/csrf-token') ||
-        isFetchingCSRF) { // Prevent infinite loop
+    if (
+      config.url?.includes("/auth/") ||
+      config.url?.includes("/csrf-token") ||
+      isFetchingCSRF
+    ) {
+      // Prevent infinite loop
       console.log(`Skipping CSRF for: ${config.url}`);
       return config;
     }
-    
+
     // For other requests, get CSRF token and add to headers
     try {
       isFetchingCSRF = true;
       const csrfResponse = await axios.get("/csrf-token");
-      const csrfToken = csrfResponse.headers['x-csrf-token'];
+      const csrfToken = csrfResponse.headers["x-csrf-token"];
       if (csrfToken) {
-        config.headers['X-CSRF-Token'] = csrfToken;
+        config.headers["X-CSRF-Token"] = csrfToken;
         console.log(`Added CSRF token to: ${config.url}`);
       }
     } catch (error) {
@@ -35,7 +40,7 @@ axios.interceptors.request.use(
     } finally {
       isFetchingCSRF = false;
     }
-    
+
     return config;
   },
   (error) => {
@@ -60,14 +65,14 @@ export const AuthProvider = ({ children }) => {
     const initializeAuth = async () => {
       const token = localStorage.getItem("accessToken");
       const refreshToken = localStorage.getItem("refreshToken");
-      
+
       if (token) {
         try {
           // Verify token and get user info
           const response = await axios.get("/auth/me", {
-            headers: { Authorization: `Bearer ${token}` }
+            headers: { Authorization: `Bearer ${token}` },
           });
-          
+
           if (response.data.success) {
             setUser(response.data.data.user);
           } else {
@@ -79,7 +84,7 @@ export const AuthProvider = ({ children }) => {
             }
           }
         } catch (error) {
-          if (process.env.NODE_ENV === 'development') {
+          if (process.env.NODE_ENV === "development") {
             console.error("Auth initialization error:", error);
           }
           if (refreshToken) {
@@ -101,18 +106,18 @@ export const AuthProvider = ({ children }) => {
       if (!refreshToken) throw new Error("No refresh token");
 
       const response = await axios.post("/auth/refresh", {
-        refreshToken
+        refreshToken,
       });
 
       if (response.data.success) {
         const { accessToken } = response.data.data;
         localStorage.setItem("accessToken", accessToken);
-        
+
         // Get user info with new token
         const userResponse = await axios.get("/auth/me", {
-          headers: { Authorization: `Bearer ${accessToken}` }
+          headers: { Authorization: `Bearer ${accessToken}` },
         });
-        
+
         if (userResponse.data.success) {
           setUser(userResponse.data.data.user);
         }
@@ -120,7 +125,7 @@ export const AuthProvider = ({ children }) => {
         throw new Error("Token refresh failed");
       }
     } catch (error) {
-      if (process.env.NODE_ENV === 'development') {
+      if (process.env.NODE_ENV === "development") {
         console.error("Token refresh error:", error);
       }
       clearAuth();
@@ -129,60 +134,70 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (email, password) => {
     try {
-      const response = await axios.post("/auth/login", {
-        email,
-        password
-      });
+      // const response = await axios.post("/auth/login", {
+      //   email,
+      //   password,
+      // });
+      const response = await authAPI.login(email, password);
 
       if (response.data.success) {
-        const { user: userData, accessToken, refreshToken } = response.data.data;
-        
+        const {
+          user: userData,
+          accessToken,
+          refreshToken,
+        } = response.data.data;
+
         localStorage.setItem("accessToken", accessToken);
         localStorage.setItem("refreshToken", refreshToken);
-        
+
         setUser(userData);
         return { success: true, user: userData };
       } else {
         return { success: false, message: response.data.message };
       }
     } catch (error) {
-      if (process.env.NODE_ENV === 'development') {
+      if (process.env.NODE_ENV === "development") {
         console.error("Login error:", error);
       }
-      return { 
-        success: false, 
-        message: error.response?.data?.message || "Login failed" 
+      return {
+        success: false,
+        message: error.response?.data?.message || "Login failed",
       };
     }
   };
 
   const register = async (username, email, password, name) => {
     try {
-      const response = await axios.post("/auth/register", {
-        username,
-        email,
-        password,
-        name
-      });
+      // const response = await axios.post("/auth/register", {
+      //   username,
+      //   email,
+      //   password,
+      //   name
+      // });
+      const response = await authAPI.register(username, email, password, name);
 
       if (response.data.success) {
-        const { user: userData, accessToken, refreshToken } = response.data.data;
-        
+        const {
+          user: userData,
+          accessToken,
+          refreshToken,
+        } = response.data.data;
+
         localStorage.setItem("accessToken", accessToken);
         localStorage.setItem("refreshToken", refreshToken);
-        
+
         setUser(userData);
         return { success: true, user: userData };
       } else {
         return { success: false, message: response.data.message };
       }
     } catch (error) {
-      if (process.env.NODE_ENV === 'development') {
+      if (process.env.NODE_ENV === "development") {
         console.error("Registration error:", error);
       }
-      return { 
-        success: false, 
-        message: error.response?.data?.message || "Registration failed" 
+      return {
+        success: false,
+        message: error.response?.data?.message || "Registration failed",
       };
     }
   };
@@ -191,12 +206,16 @@ export const AuthProvider = ({ children }) => {
     try {
       const token = localStorage.getItem("accessToken");
       if (token) {
-        await axios.post("/auth/logout", {}, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
+        await axios.post(
+          "/auth/logout",
+          {},
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        );
       }
     } catch (error) {
-      if (process.env.NODE_ENV === 'development') {
+      if (process.env.NODE_ENV === "development") {
         console.error("Logout error:", error);
       }
     } finally {
@@ -221,16 +240,16 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider 
-      value={{ 
-        user, 
+    <AuthContext.Provider
+      value={{
+        user,
         loading,
-        login, 
+        login,
         register,
-        logout, 
+        logout,
         isAdmin,
         getAuthHeaders,
-        refreshAccessToken
+        refreshAccessToken,
       }}
     >
       {children}

@@ -4,7 +4,8 @@ import axios from "axios";
 const api = axios.create({
   baseURL:
     process.env.REACT_APP_API_URL ||
-    "https://crackhunt-2025-2.onrender.com/api",
+    // "https://crackhunt-2025-2.onrender.com/api",
+    "http://localhost:8000/api",
   timeout: 10000,
   withCredentials: true, // Enable cookies for CSRF tokens
 });

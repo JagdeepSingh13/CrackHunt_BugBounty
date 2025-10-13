@@ -1,6 +1,7 @@
 import { db } from "../lib/db.js";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
+import { validateRegistrationData } from "../lib/validation.js";
 
 const cookieOptions = {
   httpOnly: true,
@@ -103,7 +104,8 @@ export const registerUser = async (req, res) => {
       message: "User registered successfully",
       data: {
         user: newUser,
-        accessToken, // The refresh token is no longer sent here
+        accessToken,
+        refreshToken, // The refresh token is no longer sent here
       },
     });
   } catch (error) {
@@ -307,12 +309,10 @@ export const refreshToken = async (req, res) => {
     return res.json({ success: true, data: { accessToken } });
   } catch (error) {
     console.error("Token refresh error:", error);
-    return res
-      .status(500)
-      .json({
-        success: false,
-        message: "Internal server error during token refresh",
-      });
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error during token refresh",
+    });
   }
 };
 
