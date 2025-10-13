@@ -1,11 +1,9 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
 import "./LeaderboardPage.css";
 
 const LeaderboardPage = () => {
   const [leaderboard, setLeaderboard] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
 
   // Demo data - replace with actual API call
   const demoData = [
@@ -27,7 +25,7 @@ const LeaderboardPage = () => {
       setLeaderboard(demoData);
       setLoading(false);
     }, 500);
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const getMedalIcon = (rank) => {
     if (rank === 1) return "🥇";
@@ -52,10 +50,6 @@ const LeaderboardPage = () => {
           <div className="loading-container">
             <div className="loading-spinner"></div>
             <p>Loading rankings...</p>
-          </div>
-        ) : error ? (
-          <div className="error-container">
-            <p>⚠️ {error}</p>
           </div>
         ) : (
           <div className="leaderboard-table-container">

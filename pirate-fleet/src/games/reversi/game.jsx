@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import styles from './reversi.module.css';
 
 const ReversiGame = () => {
@@ -8,25 +8,25 @@ const ReversiGame = () => {
   const [validMoves, setValidMoves] = useState([]);
   const [aiThinking, setAiThinking] = useState(false);
 
-  // Initialize the game board
-  useEffect(() => {
-    resetGame();
-  }, []);
-
-  const resetGame = () => {
+  const resetGame = useCallback(() => {
     const newBoard = Array(8).fill().map(() => Array(8).fill(null));
     // Initial setup
     newBoard[3][3] = 'white';
     newBoard[3][4] = 'black';
     newBoard[4][3] = 'black';
     newBoard[4][4] = 'white';
-    
+
     setBoard(newBoard);
-  setCurrentPlayer('black');
-  setGameOver(false);
+    setCurrentPlayer('black');
+    setGameOver(false);
     calculateValidMoves(newBoard, 'black');
     setAiThinking(false);
-  };
+  }, []);
+
+  // Initialize the game board
+  useEffect(() => {
+    resetGame();
+  }, [resetGame]);
 
   // Calculate valid moves for a player
   const calculateValidMoves = (board, player) => {
@@ -94,8 +94,6 @@ const ReversiGame = () => {
       [1, -1],  [1, 0], [1, 1]
     ];
 
-    let flipped = 0;
-
     for (const [dy, dx] of directions) {
       let ny = y + dy;
       let nx = x + dx;
@@ -110,7 +108,6 @@ const ReversiGame = () => {
           // Flip all pieces in toFlip
           toFlip.forEach(([fy, fx]) => {
             newBoard[fy][fx] = currentPlayer;
-            flipped++;
           });
           break;
         } else {

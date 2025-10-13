@@ -57,6 +57,7 @@ const allowedOrigins = process.env.NODE_ENV === 'production'
         'http://localhost:3000',
         'http://localhost:3001',
         'http://127.0.0.1:3000',
+        'http://192.168.177.106:3000', // Current network IP
         'https://crack-hunt2-0-zeta.vercel.app',
         'https://crack-hunt2-0-beta.vercel.app'
     ];

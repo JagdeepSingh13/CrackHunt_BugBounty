@@ -1,0 +1,71 @@
+.game-stats {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  margin: 2rem 0;
+  flex-wrap: wrap;
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.7);
+  border: 2px solid #ffe680;
+  border-radius: 10px;
+  padding: 1rem;
+  min-width: 200px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 20px rgba(255, 230, 128, 0.3);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.stat-item:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 30px rgba(255, 230, 128, 0.5);
+}
+
+.stat-icon {
+  font-size: 2rem;
+  margin-right: 1rem;
+  filter: drop-shadow(0 0 10px rgba(255, 230, 128, 0.8));
+}
+
+.stat-content {
+  text-align: left;
+}
+
+.stat-number {
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: #ffe680;
+  font-family: 'Cinzel', serif;
+  text-shadow: 0 0 15px rgba(255, 230, 128, 0.8);
+  margin-bottom: 0.2rem;
+}
+
+.stat-label {
+  font-size: 0.9rem;
+  color: #ddd;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .game-stats {
+    gap: 1rem;
+  }
+
+  .stat-item {
+    min-width: 150px;
+    padding: 0.8rem;
+  }
+
+  .stat-number {
+    font-size: 1.5rem;
+  }
+
+  .stat-label {
+    font-size: 0.8rem;
+  }
+}
