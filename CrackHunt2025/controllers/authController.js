@@ -1,7 +1,13 @@
 import { db } from "../lib/db.js";
-import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-import { validateRegistrationData, sanitizeInput } from "../lib/validation.js";
+import bcrypt from "bcryptjs";
+
+const cookieOptions = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "strict",
+  maxAge: 7 * 24 * 60 * 60 * 1000,
+};
 
 /**
  * Register a new user
@@ -284,34 +290,54 @@ export const refreshToken = async (req, res) => {
         });
     }
 
-    // Verify refresh token
-    jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET, (err, decoded) => {
-      if (err) {
-        return res.status(403).json({
-          success: false,
-          message: "Invalid refresh token",
-        });
-      }
+    // If you store refresh tokens hashed in DB, compare with bcrypt, otherwise compare raw
+    let tokenMatches = false;
+    if (user.refreshToken?.startsWith("$2")) {
+      tokenMatches = await bcrypt.compare(token, user.refreshToken);
+    } else {
+      tokenMatches = token === user.refreshToken;
+    }
 
-      // Generate new access token
-      const newAccessToken = jwt.sign({ id: user.id }, process.env.JWT_SECRET, {
-        expiresIn: "1d",
-      });
+    if (!tokenMatches) {
+      res.clearCookie("refreshToken", cookieOptions);
+      return res
+        .status(401)
+        .json({ success: false, message: "Refresh token mismatch" });
+    }
 
-      res.status(200).json({
-        success: true,
-        message: "Token refreshed successfully",
-        data: {
-          accessToken: newAccessToken,
-        },
-      });
+    // Issue new access token (and optionally rotate refresh token)
+    const accessToken = jwt.sign({ id: user.id }, process.env.JWT_SECRET, {
+      expiresIn: "1d",
     });
+
+    // Optional: rotate refresh token to mitigate replay attacks
+    const newRefreshToken = jwt.sign(
+      { id: user.id },
+      process.env.JWT_REFRESH_SECRET,
+      { expiresIn: "7d" }
+    );
+    const refreshToStore =
+      process.env.HASH_REFRESH_TOKENS === "true"
+        ? await bcrypt.hash(newRefreshToken, 12)
+        : newRefreshToken;
+
+    await db.user.update({
+      where: { id: user.id },
+      data: { refreshToken: refreshToStore },
+    });
+
+    // Set new HttpOnly cookie (do NOT return refresh token in JSON)
+    res.cookie("refreshToken", newRefreshToken, cookieOptions);
+
+    return res.json({ success: true, data: { accessToken } });
   } catch (error) {
     console.error("Token refresh error:", error);
-    res.status(500).json({
-      success: false,
-      message: "Internal server error during token refresh",
-    });
+    return res
+      .status(500)
+      .json({
+        success: false,
+        message: "Internal server error during token refresh",
+      });
   }
 };
 
