@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import styles from "./tictactoe.module.css";
 
 const TicTacToe = () => {
@@ -56,7 +56,7 @@ const TicTacToe = () => {
     return bestScore;
   };
 
-  const findBestMove = (currentBoard) => {
+  const findBestMove = useCallback((currentBoard) => {
     let bestScore = -Infinity;
     let move = -1;
 
@@ -73,7 +73,7 @@ const TicTacToe = () => {
     }
 
     return move;
-  };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleClick = (index) => {
     if (board[index] || gameStatus !== "In Progress") return;
@@ -123,7 +123,7 @@ const TicTacToe = () => {
     }
 
     return undefined;
-  }, [board, gameStatus, isXNext]);
+  }, [board, gameStatus, isXNext, findBestMove]);
 
   const resetGame = () => {
     setBoard(Array(9).fill(null));

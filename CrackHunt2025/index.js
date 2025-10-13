@@ -8,7 +8,7 @@ import userRoutes from './routes/userRoutes.js';
 import gameRoutes from './routes/gameRoutes.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { apiLimiter } from './middleware/rateLimiter.js';
-// import { setCsrfToken, csrfProtection } from './middleware/csrfProtection.js';
+import { setCsrfToken, csrfProtection } from './middleware/csrfProtection.js';
 import { createSSLServer, httpsRedirect, securityHeaders, checkSSLCertificate } from './lib/ssl.js';
 import { errorMonitor } from './lib/errorMonitor.js';
 
@@ -44,25 +44,22 @@ app.use(cookieParser()); // Parse cookies for CSRF tokens
 
 // CORS configuration
 const allowedOrigins = process.env.NODE_ENV === 'production' 
-    ? [
+    ? (process.env.CORS_ORIGINS ? process.env.CORS_ORIGINS.split(',') : [
         'https://crackhunt3-0.vercel.app',
         'https://crackhunt3-0-git-main.vercel.app',
         'https://crackhunt3-0-git-develop.vercel.app',
         'https://crackhunt3-0-git-staging.vercel.app',
         'https://crackhunt.com',
         'https://www.crackhunt.com',
-        'https://app.crackhunt.com',
-        'https://crackhunt-2025-frontend.onrender.com',
-        'https://crackhunt-2025-frontend-latest.onrender.com'
-    ]
+        'https://app.crackhunt.com'
+    ])
     : [
         'http://localhost:3000',
         'http://localhost:3001',
         'http://127.0.0.1:3000',
+        'http://192.168.177.106:3000', // Current network IP
         'https://crack-hunt2-0-zeta.vercel.app',
-        'https://crack-hunt2-0-beta.vercel.app',
-        'https://crackhunt-2025-frontend.onrender.com',
-        'https://crackhunt-2025-frontend-latest.onrender.com'
+        'https://crack-hunt2-0-beta.vercel.app'
     ];
 
 app.use(cors({
@@ -70,11 +67,20 @@ app.use(cors({
         // Allow requests with no origin (mobile apps, Postman, etc.)
         if (!origin) return callback(null, true);
         
-        if (allowedOrigins.indexOf(origin) !== -1) {
+        // Normalize the origin for comparison (remove trailing slashes)
+        const normalizedOrigin = origin.replace(/\/$/, '');
+        
+        // Check if origin is in allowed list (with normalization)
+        const isAllowed = allowedOrigins.some(allowedOrigin => {
+            const normalizedAllowed = allowedOrigin.replace(/\/$/, '');
+            return normalizedOrigin === normalizedAllowed;
+        });
+        
+        if (isAllowed) {
             callback(null, true);
         } else {
             console.warn(`🚫 CORS blocked origin: ${origin}`);
-            callback(new Error('Not allowed by CORS'));
+            callback(new Error(`CORS policy: The origin '${origin}' is not allowed to access this resource.`));
         }
     },
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
@@ -90,13 +96,15 @@ app.use(express.static('public'));
 // Apply general rate limiting to all API routes
 app.use('/api', apiLimiter);
 
-// CSRF protection enabled
 app.get('/api/csrf-token', setCsrfToken, (req, res) => {
     res.json({
         success: true,
         message: 'CSRF token generated'
     });
 });
+
+// Apply CSRF protection to all API routes (excluding auth routes handled internally by csrfProtection)
+app.use('/api', csrfProtection());
 
 // Health check endpoints (before other routes)
 app.get('/health', (req, res) => {
@@ -106,6 +114,14 @@ app.get('/health', (req, res) => {
 app.get('/api/health', (req, res) => {
     res.status(200).json({ status: 'ok', message: 'API is running' });
 });
+
+// Apply stricter rate limiting to auth routes
+app.use('/api/auth', authLimiter);
+app.use('/api/auth/login', loginLimiter);
+app.use('/api/auth/register', registerLimiter);
+
+// Apply game completion rate limiting
+app.use('/api/game/complete', gameCompletionLimiter);
 
 // All routes without CSRF protection
 app.use('/api/auth', authRoutes);
@@ -133,6 +149,11 @@ app.get('/health/detailed', (req, res) => {
 app.get('/api/admin/error-stats', (req, res) => {
     // This would need admin authentication in production
     res.json(errorMonitor.getErrorStats());
+});
+
+// Root endpoint
+app.get('/', (req, res) => {
+    res.status(200).json({ message: 'Welcome to the CrackHunt API' });
 });
 
 // 404 handler for unmatched routes
