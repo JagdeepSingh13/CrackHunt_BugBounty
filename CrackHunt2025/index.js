@@ -7,7 +7,7 @@ import authRoutes from './routes/authRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import gameRoutes from './routes/gameRoutes.js';
 import { errorHandler } from './middleware/errorHandler.js';
-import { apiLimiter, loginLimiter, registerLimiter, authLimiter, gameCompletionLimiter } from './middleware/rateLimiter.js';
+import { apiLimiter } from './middleware/rateLimiter.js';
 import { setCsrfToken, csrfProtection } from './middleware/csrfProtection.js';
 import { createSSLServer, httpsRedirect, securityHeaders, checkSSLCertificate } from './lib/ssl.js';
 import { errorMonitor } from './lib/errorMonitor.js';
@@ -95,7 +95,6 @@ app.use(express.static('public'));
 // Apply general rate limiting to all API routes
 app.use('/api', apiLimiter);
 
-// CSRF protection middleware
 app.get('/api/csrf-token', setCsrfToken, (req, res) => {
     res.json({
         success: true,
@@ -103,14 +102,8 @@ app.get('/api/csrf-token', setCsrfToken, (req, res) => {
     });
 });
 
-// Apply CSRF protection to all API routes except auth routes (which need to set tokens first)
-app.use('/api', csrfProtection([
-    '/api/auth/login',
-    '/api/auth/register',
-    '/api/csrf-token',
-    '/api/auth/refresh',
-    '/api/auth/logout'
-]));
+// Apply CSRF protection to all API routes (excluding auth routes handled internally by csrfProtection)
+app.use('/api', csrfProtection());
 
 // Health check endpoints (before other routes)
 app.get('/health', (req, res) => {
@@ -155,6 +148,11 @@ app.get('/health/detailed', (req, res) => {
 app.get('/api/admin/error-stats', (req, res) => {
     // This would need admin authentication in production
     res.json(errorMonitor.getErrorStats());
+});
+
+// Root endpoint
+app.get('/', (req, res) => {
+    res.status(200).json({ message: 'Welcome to the CrackHunt API' });
 });
 
 // 404 handler for unmatched routes
