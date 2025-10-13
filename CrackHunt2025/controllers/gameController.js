@@ -36,7 +36,7 @@ const ensurePreviousLevelCompleted = async (userId, currentLevelNumber) => {
 export const startLevel = async (req, res) => {
     try {
         const { userId } = req;
-        const { levelId } = req.params;
+        const sanitizedLevelId = sanitizeInput(req.params.levelId);
         
         if (!userId) {
             return res.status(401).json({
@@ -47,7 +47,7 @@ export const startLevel = async (req, res) => {
         
         // Get level details
         const level = await db.level.findUnique({
-            where: { id: levelId },
+            where: { id: sanitizedLevelId },
             select: {
                 id: true,
                 name: true,
@@ -157,7 +157,7 @@ export const startLevel = async (req, res) => {
 export const completeLevel = async (req, res) => {
     try {
         const { userId } = req;
-        const { levelId } = req.params;
+        const sanitizedLevelId = sanitizeInput(req.params.levelId);
         const { completionTime, gameData } = req.body;
         
         if (!userId) {
@@ -220,7 +220,7 @@ export const completeLevel = async (req, res) => {
         
         // Get level details
         const level = await db.level.findUnique({
-            where: { id: levelId },
+            where: { id: sanitizedLevelId },
             select: {
                 id: true,
                 name: true,
@@ -271,7 +271,7 @@ export const completeLevel = async (req, res) => {
             where: {
                 userId_levelId: {
                     userId,
-                    levelId
+                    levelId: sanitizedLevelId
                 }
             }
         });

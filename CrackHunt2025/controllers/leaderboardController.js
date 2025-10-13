@@ -7,7 +7,9 @@ import { securityLogger } from "../lib/logger.js";
  */
 export const getLeaderboard = async (req, res) => {
     try {
-        const { limit = 50, offset = 0 } = req.query;
+        const { limit, offset } = req.query;
+        const sanitizedLimit = sanitizeInput(limit || "50");
+        const sanitizedOffset = sanitizeInput(offset || "0");
         
         // Only show visible users on public leaderboard
         const users = await db.user.findMany({
@@ -32,8 +34,8 @@ export const getLeaderboard = async (req, res) => {
                     }
                 }
             },
-            take: parseInt(limit),
-            skip: parseInt(offset)
+            take: parseInt(sanitizedLimit),
+            skip: parseInt(sanitizedOffset)
         });
         
         const leaderboardData = users.map(user => {
@@ -172,7 +174,7 @@ export const getAllUsers = async (req, res) => {
 export const toggleUserVisibility = async (req, res) => {
     try {
         const { userId: adminId } = req;
-        const { userId } = req.params;
+        const sanitizedUserId = sanitizeInput(req.params.userId);
         const { visible } = req.body;
         
         const admin = await db.user.findUnique({
@@ -189,7 +191,7 @@ export const toggleUserVisibility = async (req, res) => {
         
     
         const user = await db.user.findUnique({
-            where: { id: userId },
+            where: { id: sanitizedUserId },
             select: { id: true, username: true, visible: true }
         });
         
@@ -202,7 +204,7 @@ export const toggleUserVisibility = async (req, res) => {
         
         // Update visibility
         const updatedUser = await db.user.update({
-            where: { id: userId },
+            where: { id: sanitizedUserId },
             data: { visible: visible },
             select: {
                 id: true,
@@ -242,7 +244,7 @@ export const toggleUserVisibility = async (req, res) => {
 export const removeUser = async (req, res) => {
     try {
         const { userId: adminId } = req;
-        const { userId } = req.params;
+        const sanitizedUserId = sanitizeInput(req.params.userId);
         
         // Check if admin
         const admin = await db.user.findUnique({
@@ -259,7 +261,7 @@ export const removeUser = async (req, res) => {
         
         // Check if user exists
         const user = await db.user.findUnique({
-            where: { id: userId },
+            where: { id: sanitizedUserId },
             select: { id: true, username: true, visible: true }
         });
         
@@ -272,7 +274,7 @@ export const removeUser = async (req, res) => {
         
         // Soft delete by hiding user
         const updatedUser = await db.user.update({
-            where: { id: userId },
+            where: { id: sanitizedUserId },
             data: { visible: false },
             select: {
                 id: true,
@@ -304,7 +306,7 @@ export const removeUser = async (req, res) => {
 export const restoreUser = async (req, res) => {
     try {
         const { userId: adminId } = req;
-        const { userId } = req.params;
+        const sanitizedUserId = sanitizeInput(req.params.userId);
         
         // Check if admin
         const admin = await db.user.findUnique({
@@ -321,7 +323,7 @@ export const restoreUser = async (req, res) => {
         
         // Check if user exists
         const user = await db.user.findUnique({
-            where: { id: userId },
+            where: { id: sanitizedUserId },
             select: { id: true, username: true, visible: true }
         });
         
@@ -334,7 +336,7 @@ export const restoreUser = async (req, res) => {
         
         // Restore user
         const updatedUser = await db.user.update({
-            where: { id: userId },
+            where: { id: sanitizedUserId },
             data: { visible: true },
             select: {
                 id: true,
@@ -366,7 +368,7 @@ export const restoreUser = async (req, res) => {
 export const resetUserProgress = async (req, res) => {
     try {
         const { userId: adminId } = req;
-        const { userId } = req.params;
+        const sanitizedUserId = sanitizeInput(req.params.userId);
         
         // Check if admin
         const admin = await db.user.findUnique({
@@ -383,7 +385,7 @@ export const resetUserProgress = async (req, res) => {
         
         // Check if user exists
         const user = await db.user.findUnique({
-            where: { id: userId },
+            where: { id: sanitizedUserId },
             select: { id: true, username: true }
         });
         
@@ -396,12 +398,12 @@ export const resetUserProgress = async (req, res) => {
         
         // Delete all user progress
         await db.userLevelProgress.deleteMany({
-            where: { userId }
+            where: { userId: sanitizedUserId }
         });
         
         // Reset user stats
         const updatedUser = await db.user.update({
-            where: { id: userId },
+            where: { id: sanitizedUserId },
             data: {
                 totalScore: 0,
                 currentLevel: 1
@@ -445,7 +447,7 @@ export const resetUserProgress = async (req, res) => {
 export const toggleLevelLock = async (req, res) => {
     try {
         const { userId: adminId } = req;
-        const { levelId } = req.params;
+        const sanitizedLevelId = sanitizeInput(req.params.levelId);
         const { isLocked } = req.body;
         
         // Check if admin
@@ -463,7 +465,7 @@ export const toggleLevelLock = async (req, res) => {
         
         // Check if level exists
         const level = await db.level.findUnique({
-            where: { id: levelId },
+            where: { id: sanitizedLevelId },
             select: { id: true, name: true, levelNumber: true, isLocked: true }
         });
         
@@ -476,7 +478,7 @@ export const toggleLevelLock = async (req, res) => {
         
         // Update level lock status
         const updatedLevel = await db.level.update({
-            where: { id: levelId },
+            where: { id: sanitizedLevelId },
             data: { isLocked: isLocked },
             select: {
                 id: true,
